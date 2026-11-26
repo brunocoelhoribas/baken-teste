@@ -85,74 +85,19 @@
     });
   }
 
-  function buildPartnerCardMarkup(partner) {
+  function buildPartnerCardMarkup(partner, index) {
+    const safeIndex = typeof index === 'number' && index >= 0 ? Math.min(index, 5) : 0;
     const logoWrapClass = partner.logoSurface === 'dark'
       ? 'partner-card-tile__logo-wrap partner-card-tile__logo-wrap--dark'
       : 'partner-card-tile__logo-wrap';
 
     return [
-      `<button type="button" class="partner-card-tile" data-partner-id="${escapeHtml(partner.id)}" aria-label="Ver detalhes de ${escapeHtml(partner.name)}">`,
-      `  <span class="${logoWrapClass}">`,
+      `<article class="partner-card-tile" style="--card-index: ${safeIndex}" data-partner-id="${escapeHtml(partner.id)}">`,
+      `  <div class="${logoWrapClass}">`,
       `    <img class="partner-card-tile__logo" src="${escapeHtml(partner.logo)}" alt="${escapeHtml(partner.name)}" loading="lazy" width="265" height="150">`,
-      '  </span>',
-      `  <span class="partner-card-tile__cat">${escapeHtml(partner.categoryLabel)}</span>`,
-      '</button>',
-    ].join('\n');
-  }
-
-  function buildModalContentMarkup(partner) {
-    const logoBoxClass = partner.logoSurface === 'dark'
-      ? 'partner-modal__logo-box partner-modal__logo-box--dark'
-      : 'partner-modal__logo-box';
-
-    const scopesHtml = Array.isArray(partner.scopes) && partner.scopes.length
-      ? partner.scopes
-          .map(function (scope) {
-            return `<li class="partner-modal__scope">${escapeHtml(scope)}</li>`;
-          })
-          .join('')
-      : '';
-
-    const projectsHtml = Array.isArray(partner.projects) && partner.projects.length
-      ? [
-          '<div class="partner-modal__section">',
-          '  <h4 class="partner-modal__label">Obras documentadas no portfólio</h4>',
-          '  <ul class="partner-modal__projects">',
-          partner.projects
-            .map(function (proj) {
-              return `<li>${escapeHtml(proj)}</li>`;
-            })
-            .join(''),
-          '  </ul>',
-          '</div>',
-        ].join('\n')
-      : '';
-
-    return [
-      '<div class="partner-modal__header">',
-      `  <div class="${logoBoxClass}">`,
-      `    <img src="${escapeHtml(partner.logo)}" alt="${escapeHtml(partner.name)}">`,
       '  </div>',
-      '  <div class="partner-modal__identity">',
-      `    <span class="partner-modal__eyebrow">${escapeHtml(partner.categoryLabel)}</span>`,
-      `    <h3 class="partner-modal__title" id="partner-modal-title">${escapeHtml(partner.name)}</h3>`,
-      `    <p class="partner-modal__location">${escapeHtml(partner.location)}</p>`,
-      '  </div>',
-      '</div>',
-      `<p class="partner-modal__summary">${escapeHtml(partner.summary)}</p>`,
-      scopesHtml
-        ? [
-            '<div class="partner-modal__section">',
-            '  <h4 class="partner-modal__label">Frentes de atuação</h4>',
-            `  <ul class="partner-modal__scopes">${scopesHtml}</ul>`,
-            '</div>',
-          ].join('\n')
-        : '',
-      projectsHtml,
-      '<div class="partner-modal__actions">',
-      '  <a href="/contato" class="btn btn--primary">Solicitar proposta técnica</a>',
-      '  <a href="/obras" class="btn btn--outline-dark">Ver portfólio de obras</a>',
-      '</div>',
+      `  <p class="partner-card-tile__cat">${escapeHtml(partner.categoryLabel)}</p>`,
+      '</article>',
     ].join('\n');
   }
 
@@ -175,8 +120,6 @@
       sortOrder: 'default',
       visibleCount: pageSize,
       partners: [],
-      activePartnerId: null,
-      lastTrigger: null,
     };
 
     function setStateVisibility(status) {
@@ -205,7 +148,7 @@
           ? elements.categoryToggleBtn.querySelector('.partners-dropdown__label')
           : null;
         const count = state.selectedCategories.length;
-        const labelText = count > 0 ? `CATEGORIA (${count})` : 'CATEGORIA';
+        const labelText = count > 0 ? `Categoria (${count})` : 'Categoria';
         if (labelEl) labelEl.textContent = labelText;
       }
 
@@ -263,7 +206,11 @@
       }
 
       if (elements.gridEl) {
-        elements.gridEl.innerHTML = visibleItems.map(buildPartnerCardMarkup).join('\n');
+        elements.gridEl.innerHTML = visibleItems
+          .map(function (partner, idx) {
+            return buildPartnerCardMarkup(partner, idx);
+          })
+          .join('\n');
       }
       setStateVisibility('ready');
     }
@@ -289,46 +236,6 @@
         }
         setStateVisibility('error');
       }
-    }
-
-    function openModal(partnerId, triggerEl) {
-      const partner = state.partners.find(function (p) {
-        return p.id === partnerId;
-      });
-      if (!partner || !elements.modalEl || !elements.modalBodyEl) return;
-
-      closeAllDropdowns();
-      state.activePartnerId = partnerId;
-      state.lastTrigger = triggerEl || null;
-
-      elements.modalBodyEl.innerHTML = buildModalContentMarkup(partner);
-      elements.modalEl.classList.add('open');
-      elements.modalEl.setAttribute('aria-hidden', 'false');
-
-      if (elements.bodyEl) {
-        elements.bodyEl.classList.add('modal-open');
-      }
-
-      if (elements.modalCloseBtn && typeof elements.modalCloseBtn.focus === 'function') {
-        elements.modalCloseBtn.focus();
-      }
-    }
-
-    function closeModal() {
-      if (!elements.modalEl || !elements.modalEl.classList.contains('open')) return;
-
-      elements.modalEl.classList.remove('open');
-      elements.modalEl.setAttribute('aria-hidden', 'true');
-      state.activePartnerId = null;
-
-      if (elements.bodyEl) {
-        elements.bodyEl.classList.remove('modal-open');
-      }
-
-      if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') {
-        state.lastTrigger.focus();
-      }
-      state.lastTrigger = null;
     }
 
     function bindEvents() {
@@ -401,25 +308,6 @@
         });
       }
 
-      if (elements.gridEl) {
-        elements.gridEl.addEventListener('click', function (e) {
-          const card = e.target && typeof e.target.closest === 'function'
-            ? e.target.closest('[data-partner-id]')
-            : null;
-          if (card) {
-            openModal(card.dataset.partnerId, card);
-          }
-        });
-      }
-
-      if (elements.modalCloseBtn) {
-        elements.modalCloseBtn.addEventListener('click', closeModal);
-      }
-
-      if (elements.modalBackdropEl) {
-        elements.modalBackdropEl.addEventListener('click', closeModal);
-      }
-
       if (elements.documentTarget) {
         elements.documentTarget.addEventListener('click', function (e) {
           const target = e.target;
@@ -437,11 +325,7 @@
 
         elements.documentTarget.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
-            if (elements.modalEl && elements.modalEl.classList.contains('open')) {
-              closeModal();
-            } else {
-              closeAllDropdowns();
-            }
+            closeAllDropdowns();
           }
         });
       }
@@ -457,8 +341,6 @@
     return {
       init: init,
       render: render,
-      openModal: openModal,
-      closeModal: closeModal,
       getState: function () {
         return {
           status: state.status,
@@ -466,7 +348,6 @@
           sortOrder: state.sortOrder,
           visibleCount: state.visibleCount,
           partnersCount: state.partners.length,
-          activePartnerId: state.activePartnerId,
         };
       },
     };
@@ -493,11 +374,6 @@
       errorEl: document.querySelector('[data-partners-state="error"]'),
       resetBtn: document.getElementById('partners-reset-btn'),
       retryBtn: document.getElementById('partners-retry-btn'),
-      modalEl: document.getElementById('partner-modal'),
-      modalBodyEl: document.getElementById('partner-modal-body'),
-      modalCloseBtn: document.getElementById('partner-modal-close'),
-      modalBackdropEl: document.getElementById('partner-modal-backdrop'),
-      bodyEl: document.body,
       documentTarget: document,
     };
 
@@ -520,7 +396,6 @@
     filterPartners: filterPartners,
     sortPartners: sortPartners,
     buildPartnerCardMarkup: buildPartnerCardMarkup,
-    buildModalContentMarkup: buildModalContentMarkup,
     createPartnersController: createPartnersController,
   };
 

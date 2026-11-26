@@ -8,7 +8,6 @@ const {
   filterPartners,
   sortPartners,
   buildPartnerCardMarkup,
-  buildModalContentMarkup,
   createPartnersController,
 } = require('../js/parceiros.js');
 
@@ -104,11 +103,6 @@ function createHarness(options = {}) {
   const errorEl = createMockElement();
   const resetBtn = createMockElement();
   const retryBtn = createMockElement();
-  const modalEl = createMockElement({ 'aria-hidden': 'true' });
-  const modalBodyEl = createMockElement();
-  const modalCloseBtn = createMockElement();
-  const modalBackdropEl = createMockElement();
-  const bodyEl = createMockElement();
   const docTarget = createMockElement();
 
   const elements = {
@@ -127,11 +121,6 @@ function createHarness(options = {}) {
     errorEl,
     resetBtn,
     retryBtn,
-    modalEl,
-    modalBodyEl,
-    modalCloseBtn,
-    modalBackdropEl,
-    bodyEl,
     documentTarget: docTarget,
   };
 
@@ -176,19 +165,23 @@ test('sortPartners preserva ordem padrão curada e ordena A a Z / Z a A corretam
   assert.equal(desc[0].name, 'TOP Construtora e Incorporadora');
 });
 
-test('buildPartnerCardMarkup e buildModalContentMarkup aplicam superfície escura apenas em logos claras', () => {
+test('buildPartnerCardMarkup renderiza article focado na logo sem ficha técnica e capa stagger nos 6 primeiros itens', () => {
   const darkPartner = PARTNERS_DATA.find((p) => p.id === 'instal-show');
   const lightPartner = PARTNERS_DATA.find((p) => p.id === 'opus');
 
-  const darkCard = buildPartnerCardMarkup(darkPartner);
-  const lightCard = buildPartnerCardMarkup(lightPartner);
+  const darkCard = buildPartnerCardMarkup(darkPartner, 2);
+  const lightCard = buildPartnerCardMarkup(lightPartner, 0);
+  const lateCard = buildPartnerCardMarkup(lightPartner, 9);
+  assert.match(darkCard, /^<article\s+class="partner-card-tile"/);
   assert.match(darkCard, /partner-card-tile__logo-wrap--dark/);
+  assert.match(darkCard, /--card-index:\s*2/);
+  assert.match(lateCard, /--card-index:\s*5/);
+  assert.match(darkCard, /partner-card-tile__cat/);
+  assert.equal(darkCard.includes('<button'), false);
+  assert.equal(darkCard.includes('Ver ficha'), false);
+  assert.equal(darkCard.includes('partner-modal'), false);
   assert.equal(lightCard.includes('partner-card-tile__logo-wrap--dark'), false);
-
-  const darkModal = buildModalContentMarkup(darkPartner);
-  const lightModal = buildModalContentMarkup(lightPartner);
-  assert.match(darkModal, /partner-modal__logo-box--dark/);
-  assert.equal(lightModal.includes('partner-modal__logo-box--dark'), false);
+  assert.equal(typeof require('../js/parceiros.js').buildModalContentMarkup, 'undefined');
 });
 
 test('validatePartnersDataset rejeita datasets inválidos ou vazios', () => {
@@ -219,8 +212,9 @@ test('Controller inicia na ordem padrão (Instal Show, Opus, Flamboyant Urbanism
   assert.equal(elements.loadMoreBtn.hidden, true);
 });
 
-test('Dropdown CATEGORIA filtra por multi-seleção e TODAS restaura os 21 parceiros', () => {
+test('Dropdown Categoria em sentence case filtra por multi-seleção e Todas restaura os 21 parceiros', () => {
   const { controller, elements } = createHarness();
+  assert.equal(elements.categoryToggleBtn._labelEl.textContent, 'Categoria');
 
   elements.categoryToggleBtn.dispatchEvent({ type: 'click' });
   assert.equal(elements.categoryMenuEl.hidden, false);
@@ -230,17 +224,20 @@ test('Dropdown CATEGORIA filtra por multi-seleção e TODAS restaura os 21 parce
   hotCb.checked = true;
   hotCb.dispatchEvent({ type: 'change' });
   assert.equal(controller.getState().selectedCategories.length, 1);
+  assert.equal(elements.categoryToggleBtn._labelEl.textContent, 'Categoria (1)');
   assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 3);
   assert.equal(elements.loadMoreBtn.hidden, true);
 
   const indCb = elements.categoryCheckboxes.find((c) => c.value === 'industria');
   indCb.checked = true;
   indCb.dispatchEvent({ type: 'change' });
+  assert.equal(elements.categoryToggleBtn._labelEl.textContent, 'Categoria (2)');
   assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 7);
 
   elements.categoryAllBtn.dispatchEvent({ type: 'click' });
   assert.equal(hotCb.checked, false);
   assert.equal(indCb.checked, false);
+  assert.equal(elements.categoryToggleBtn._labelEl.textContent, 'Categoria');
   assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 12);
   assert.equal(elements.loadMoreBtn.hidden, false);
 });
@@ -286,21 +283,4 @@ test('Controller trata estado de erro e recupera com Tentar novamente', () => {
   elements.retryBtn.dispatchEvent({ type: 'click' });
   assert.equal(controller.getState().status, 'ready');
   assert.equal(elements.errorEl.hidden, true);
-});
-
-test('Modal abre detalhes do parceiro e fecha com Escape restaurando o foco', () => {
-  const { controller, elements } = createHarness();
-  const triggerBtn = createMockElement();
-
-  controller.openModal('opus', triggerBtn);
-  assert.equal(elements.modalEl.getAttribute('aria-hidden'), 'false');
-  assert.equal(elements.modalEl.classList.contains('open'), true);
-  assert.ok(elements.modalBodyEl.innerHTML.includes('Opus Incorporadora'));
-  assert.ok(elements.modalBodyEl.innerHTML.includes('Opus Brava Design'));
-  assert.equal(elements.modalCloseBtn.focused, true);
-
-  elements.documentTarget.dispatchEvent({ type: 'keydown', key: 'Escape' });
-  assert.equal(elements.modalEl.getAttribute('aria-hidden'), 'true');
-  assert.equal(elements.modalEl.classList.contains('open'), false);
-  assert.equal(triggerBtn.focused, true);
 });

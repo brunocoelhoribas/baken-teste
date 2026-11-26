@@ -49,9 +49,15 @@ test('parceiros.html segue estrutura estilo Criteo com hero igual a obras.html e
   assert.equal(html.includes('partners-standard'), false);
   assert.equal(html.includes('Método de entrega'), false);
 
-  // Estrutura estilo Criteo
+  // Estrutura estilo Criteo com controles em sentence case e ícones stroke-width="1.5"
   assert.match(html, /class="partners-intro"/);
+  assert.equal(html.includes('Use os filtros abaixo'), false);
   assert.match(html, /id="partners-category-toggle"/);
+  assert.match(html, />Categoria</);
+  assert.match(html, />Todas</);
+  assert.equal(html.includes('>CATEGORIA<'), false);
+  assert.equal(html.includes('>TODAS<'), false);
+  assert.match(html, /stroke-width="1\.5"/);
   assert.match(html, /id="partners-category-menu"/);
   assert.match(html, /value="instalacoes"/);
   assert.match(html, /value="parque-aquatico"/);
@@ -62,12 +68,12 @@ test('parceiros.html segue estrutura estilo Criteo com hero igual a obras.html e
   assert.match(html, /data-sort="desc"/);
   assert.match(html, /id="partners-load-more"/);
 
-  // Estados obrigatórios e modal
+  // Estados obrigatórios e ausência de ficha técnica/modal
   assert.match(html, /data-partners-state="loading"/);
   assert.match(html, /data-partners-state="empty"/);
   assert.match(html, /data-partners-state="error"/);
-  assert.match(html, /role="dialog"/);
-  assert.match(html, /aria-modal="true"/);
+  assert.equal(html.includes('partner-modal'), false);
+  assert.equal(html.includes('Ver ficha'), false);
 
   // Seção "Conheça nossos serviços" e footer compacto padrão do blog
   assert.match(html, /Conheça nossos serviços/);
@@ -84,6 +90,24 @@ test('parceiros.html segue estrutura estilo Criteo com hero igual a obras.html e
   for (const emoji of ['🚀', '✨', '💡', '🔥']) {
     assert.equal(html.includes(emoji), false, `Emoji proibido encontrado: ${emoji}`);
   }
+});
+
+test('css/parceiros.css alinha com container global 1280px, usa grid 3 colunas (7x3), spotlight nas logos e remove linha vermelha/modal', () => {
+  const css = read('css/parceiros.css');
+  assert.equal(css.includes('1140px'), false, 'Não deve restringir container a 1140px');
+  assert.equal(css.includes('.partner-card-tile::after'), false, 'Não deve exibir linha de destaque inferior');
+  assert.equal(css.includes('.partner-modal'), false, 'Estilos do modal de ficha técnica devem ser removidos');
+  assert.match(css, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /\.partners-grid:has\(\.partner-card-tile:hover\)/);
+  assert.match(css, /scale\(1\.06\)/);
+  assert.match(css, /cubic-bezier\(0\.22,\s*1,\s*0\.36,\s*1\)/);
+  assert.match(css, /font-variant-numeric:\s*tabular-nums/);
+  assert.equal(read('tests/parceiros-page.test.js').length > 0, true);
+  const toolbarMatch = css.match(/\.partners-toolbar\s*\{[^}]*\}/);
+  assert.ok(toolbarMatch, 'Bloco .partners-toolbar deve existir');
+  assert.equal(toolbarMatch[0].includes('#c8102e'), false, '.partners-toolbar deve usar hairline neutra, não #c8102e');
+  assert.match(css, /@keyframes\s+partnerCardIn/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
 test('Rotas e bloqueio de tests estão configurados em vercel.json, router.php, .htaccess e main.js', () => {
