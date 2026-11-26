@@ -30,10 +30,10 @@ function collectStrings(value, acc = []) {
   return acc;
 }
 
-test('PARTNER_CATEGORIES contém todas as categorias esperadas e remove código morto', () => {
+test('PARTNER_CATEGORIES contém categorias de fornecedores e remove código morto', () => {
   assert.ok(Array.isArray(PARTNER_CATEGORIES));
   const ids = PARTNER_CATEGORIES.map((c) => c.id);
-  assert.deepEqual(ids, ['all', 'instalacoes', 'incorporacao', 'shoppings', 'industria', 'hotelaria', 'parque-aquatico']);
+  assert.deepEqual(ids, ['all', 'instalacoes']);
   assert.equal('FEATURED_ALLIANCES' in dataModule, false);
 
   for (const cat of PARTNER_CATEGORIES) {
@@ -42,24 +42,19 @@ test('PARTNER_CATEGORIES contém todas as categorias esperadas e remove código 
   }
 });
 
-test('PARTNERS_DATA mapeia todos os 21 arquivos de img/clientes e respeita ordem padrão curada', () => {
+test('PARTNERS_DATA mapeia fornecedores em img/parceiros sem logos de clientes e inicia com Instal Show', () => {
   assert.ok(Array.isArray(PARTNERS_DATA));
-  assert.equal(PARTNERS_DATA.length, 21);
+  assert.ok(PARTNERS_DATA.length >= 1);
 
   assert.equal(PARTNERS_DATA[0].id, 'instal-show');
+  assert.equal(PARTNERS_DATA[0].logo, '/img/parceiros/instal-show.png');
   assert.equal(PARTNERS_DATA[0].logoSurface, 'dark');
-  assert.equal(PARTNERS_DATA[1].id, 'opus');
-  assert.equal(PARTNERS_DATA[2].id, 'flamboyant-urbanismo');
 
-  const dreamPark = PARTNERS_DATA.find((p) => p.id === 'dream-park');
-  assert.ok(dreamPark);
-  assert.equal(dreamPark.category, 'parque-aquatico');
-  assert.equal(dreamPark.categoryLabel, 'Parque Aquático');
-  assert.match(dreamPark.summary.toLowerCase(), /parque aquático/);
-
+  const partnersDir = path.join(ROOT, 'img', 'parceiros');
+  assert.ok(fs.existsSync(partnersDir), 'Diretório img/parceiros deve existir');
   const diskLogos = fs
-    .readdirSync(path.join(ROOT, 'img', 'clientes'))
-    .map((name) => `/img/clientes/${name}`)
+    .readdirSync(partnersDir)
+    .map((name) => `/img/parceiros/${name}`)
     .sort();
 
   const dataLogos = PARTNERS_DATA.map((p) => p.logo).sort();
@@ -76,7 +71,8 @@ test('PARTNERS_DATA mapeia todos os 21 arquivos de img/clientes e respeita ordem
     assert.ok(partner.name && typeof partner.name === 'string');
     assert.ok(validCategories.has(partner.category), `Categoria inválida para ${partner.id}`);
     assert.ok(partner.categoryLabel && typeof partner.categoryLabel === 'string');
-    assert.ok(partner.logo && typeof partner.logo === 'string');
+    assert.ok(partner.logo && partner.logo.startsWith('/img/parceiros/'), `Logo fora de img/parceiros/: ${partner.logo}`);
+    assert.equal(partner.logo.includes('/img/clientes/'), false, `Logo de cliente não deve estar em parceiros: ${partner.logo}`);
     assert.ok(partner.location && typeof partner.location === 'string');
     assert.ok(partner.summary && typeof partner.summary === 'string');
     assert.ok(Array.isArray(partner.scopes) && partner.scopes.length > 0);

@@ -34,7 +34,6 @@
     '/sobre',
     '/servicos',
     '/obras',
-    '/parceiros',
     '/contato',
     '/politica-privacidade',
     '/obrigado-whatsapp',

@@ -1,15 +1,39 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { PARTNERS_DATA, PARTNER_CATEGORIES } = require('../js/parceiros-data.js');
+const { PARTNERS_DATA } = require('../js/parceiros-data.js');
 const {
+  DEFAULT_PAGE_SIZE,
   validatePartnersDataset,
   getCategoryCounts,
   filterPartners,
   sortPartners,
+  paginatePartners,
   buildPartnerCardMarkup,
   createPartnersController,
 } = require('../js/parceiros.js');
+
+function makeMockSuppliers(count = 21) {
+  const named = [
+    { id: 'instal-show', name: 'Instal Show', category: 'instalacoes', categoryLabel: 'Engenharia e Instalações', logo: '/img/parceiros/instal-show.png', logoSurface: 'dark' },
+    { id: 'tigre', name: 'Tigre', category: 'instalacoes', categoryLabel: 'Hidráulica e Saneamento', logo: '/img/parceiros/tigre.png' },
+    { id: 'amanco', name: 'Amanco Wavin', category: 'instalacoes', categoryLabel: 'Hidráulica e Saneamento', logo: '/img/parceiros/amanco.png' },
+    { id: 'tramontina', name: 'Tramontina', category: 'instalacoes', categoryLabel: 'Elétrica e Automação', logo: '/img/parceiros/tramontina.png' },
+  ];
+
+  const list = named.slice(0, count);
+  for (let i = list.length + 1; i <= count; i += 1) {
+    const padded = String(i).padStart(2, '0');
+    list.push({
+      id: `fornecedor-${padded}`,
+      name: `Fornecedor ${padded}`,
+      category: 'instalacoes',
+      categoryLabel: 'Engenharia e Instalações',
+      logo: `/img/parceiros/fornecedor-${padded}.png`,
+    });
+  }
+  return list;
+}
 
 function createMockElement(initialAttrs = {}) {
   const listeners = new Map();
@@ -25,6 +49,7 @@ function createMockElement(initialAttrs = {}) {
     dataset: {},
     style: {},
     focused: false,
+    scrolled: false,
     classList: {
       add: (...names) => names.forEach((n) => classes.add(n)),
       remove: (...names) => names.forEach((n) => classes.delete(n)),
@@ -56,6 +81,9 @@ function createMockElement(initialAttrs = {}) {
     focus: () => {
       element.focused = true;
     },
+    scrollIntoView: () => {
+      element.scrolled = true;
+    },
     querySelectorAll: () => [],
     querySelector: () => null,
   };
@@ -63,24 +91,6 @@ function createMockElement(initialAttrs = {}) {
 }
 
 function createHarness(options = {}) {
-  const categoriesWithoutAll = PARTNER_CATEGORIES.filter((c) => c.id !== 'all');
-  const categoryCheckboxes = categoriesWithoutAll.map((cat) => {
-    const cb = createMockElement({ type: 'checkbox', value: cat.id });
-    cb.value = cat.id;
-    return cb;
-  });
-
-  const categoryToggleBtn = createMockElement({ 'aria-expanded': 'false' });
-  const categoryLabelEl = createMockElement();
-  categoryToggleBtn.querySelector = () => categoryLabelEl;
-  categoryToggleBtn._labelEl = categoryLabelEl;
-
-  const categoryMenuEl = createMockElement();
-  categoryMenuEl.hidden = true;
-  categoryMenuEl.contains = (target) => categoryCheckboxes.includes(target) || target === categoryMenuEl;
-
-  const categoryAllBtn = createMockElement();
-
   const sortToggleBtn = createMockElement({ 'aria-expanded': 'false' });
   const sortLabelEl = createMockElement();
   sortToggleBtn.querySelector = () => sortLabelEl;
@@ -95,8 +105,12 @@ function createHarness(options = {}) {
     return btn;
   });
 
+  const toolbarEl = createMockElement();
   const gridEl = createMockElement();
-  const loadMoreBtn = createMockElement();
+  const paginationEl = createMockElement();
+  const pagePrevBtn = createMockElement();
+  const pageNextBtn = createMockElement();
+  const pageNumbersEl = createMockElement();
   const statusTextEl = createMockElement();
   const loadingEl = createMockElement();
   const emptyEl = createMockElement();
@@ -106,15 +120,15 @@ function createHarness(options = {}) {
   const docTarget = createMockElement();
 
   const elements = {
+    toolbarEl,
     gridEl,
-    categoryToggleBtn,
-    categoryMenuEl,
-    categoryAllBtn,
-    categoryCheckboxes,
     sortToggleBtn,
     sortMenuEl,
     sortOptionBtns,
-    loadMoreBtn,
+    paginationEl,
+    pagePrevBtn,
+    pageNextBtn,
+    pageNumbersEl,
     statusTextEl,
     loadingEl,
     emptyEl,
@@ -126,52 +140,73 @@ function createHarness(options = {}) {
 
   const controller = createPartnersController(elements, {
     loadPartners: options.loadPartners || (() => PARTNERS_DATA),
-    pageSize: options.pageSize || 12,
+    pageSize: options.pageSize || DEFAULT_PAGE_SIZE,
     deferInit: options.deferInit || false,
   });
 
   return { controller, elements };
 }
 
-test('getCategoryCounts calcula corretamente os 21 parceiros por categoria', () => {
-  const counts = getCategoryCounts(PARTNERS_DATA);
-  assert.deepEqual(counts, {
-    all: 21,
-    instalacoes: 1,
-    incorporacao: 8,
-    shoppings: 4,
-    industria: 4,
-    hotelaria: 3,
-    'parque-aquatico': 1,
+test('DEFAULT_PAGE_SIZE é 9 (grade 3x3) e paginatePartners fatia páginas corretamente', () => {
+  assert.equal(DEFAULT_PAGE_SIZE, 9);
+
+  assert.deepEqual(paginatePartners([], 1, 9), {
+    items: [],
+    currentPage: 1,
+    totalPages: 0,
+    startIndex: 0,
+    endIndex: 0,
   });
+
+  const one = paginatePartners(makeMockSuppliers(1), 1, 9);
+  assert.equal(one.totalPages, 1);
+  assert.equal(one.items.length, 1);
+
+  const suppliers = makeMockSuppliers(21);
+  const p1 = paginatePartners(suppliers, 1, 9);
+  const p2 = paginatePartners(suppliers, 2, 9);
+  const p3 = paginatePartners(suppliers, 3, 9);
+  const clampedHigh = paginatePartners(suppliers, 99, 9);
+  const clampedLow = paginatePartners(suppliers, 0, 9);
+
+  assert.equal(p1.totalPages, 3);
+  assert.equal(p1.items.length, 9);
+  assert.equal(p1.items[0].id, 'instal-show');
+  assert.equal(p2.items.length, 9);
+  assert.equal(p2.items[0].id, 'fornecedor-10');
+  assert.equal(p3.items.length, 3);
+  assert.equal(p3.items[2].id, 'fornecedor-21');
+  assert.equal(clampedHigh.currentPage, 3);
+  assert.equal(clampedLow.currentPage, 1);
 });
 
-test('filterPartners suporta array vazio, categoria única e multi-seleção', () => {
-  assert.equal(filterPartners(PARTNERS_DATA, { categories: [] }).length, 21);
-  assert.equal(filterPartners(PARTNERS_DATA, { categories: ['hotelaria'] }).length, 3);
-  assert.equal(filterPartners(PARTNERS_DATA, { categories: ['hotelaria', 'industria'] }).length, 7);
-});
+test('getCategoryCounts, filterPartners e sortPartners preservam ordem e ordenação A-Z / Z-A', () => {
+  const suppliers = makeMockSuppliers(5);
+  const counts = getCategoryCounts(suppliers);
+  assert.equal(counts.all, 5);
+  assert.equal(counts.instalacoes, 5);
 
-test('sortPartners preserva ordem padrão curada e ordena A a Z / Z a A corretamente', () => {
-  const def = sortPartners(PARTNERS_DATA, 'default');
-  const asc = sortPartners(PARTNERS_DATA, 'asc');
-  const desc = sortPartners(PARTNERS_DATA, 'desc');
+  assert.equal(filterPartners(suppliers, { categories: [] }).length, 5);
+  assert.equal(filterPartners(suppliers, { categories: ['instalacoes'] }).length, 5);
+  assert.equal(filterPartners(suppliers, { categories: ['inexistente'] }).length, 0);
+
+  const def = sortPartners(suppliers, 'default');
+  const asc = sortPartners(suppliers, 'asc');
+  const desc = sortPartners(suppliers, 'desc');
 
   assert.equal(def[0].id, 'instal-show');
-  assert.equal(def[1].id, 'opus');
-  assert.equal(def[2].id, 'flamboyant-urbanismo');
-
-  assert.equal(asc[0].name, 'Address West Side Hotel Residence');
-  assert.equal(desc[0].name, 'TOP Construtora e Incorporadora');
+  assert.equal(asc[0].id, 'amanco');
+  assert.equal(desc[0].id, 'tramontina');
 });
 
 test('buildPartnerCardMarkup renderiza article focado na logo sem ficha técnica e capa stagger nos 6 primeiros itens', () => {
-  const darkPartner = PARTNERS_DATA.find((p) => p.id === 'instal-show');
-  const lightPartner = PARTNERS_DATA.find((p) => p.id === 'opus');
+  const suppliers = makeMockSuppliers(4);
+  const darkPartner = suppliers[0];
+  const lightPartner = suppliers[1];
 
   const darkCard = buildPartnerCardMarkup(darkPartner, 2);
   const lightCard = buildPartnerCardMarkup(lightPartner, 0);
-  const lateCard = buildPartnerCardMarkup(lightPartner, 9);
+  const lateCard = buildPartnerCardMarkup(lightPartner, 8);
   assert.match(darkCard, /^<article\s+class="partner-card-tile"/);
   assert.match(darkCard, /partner-card-tile__logo-wrap--dark/);
   assert.match(darkCard, /--card-index:\s*2/);
@@ -191,79 +226,67 @@ test('validatePartnersDataset rejeita datasets inválidos ou vazios', () => {
   assert.equal(validatePartnersDataset([{ id: 'x' }]).valid, false);
 });
 
-test('Controller inicia na ordem padrão (Instal Show, Opus, Flamboyant Urbanismo) com 12 cards e Carregar mais expande para 21', () => {
-  const { controller, elements } = createHarness({ deferInit: true });
+test('Controller pagina 9 logos por página (Página 1, 2, 3), atualiza botões e reseta ao ordenar', () => {
+  const suppliers = makeMockSuppliers(21);
+  const { controller, elements } = createHarness({
+    loadPartners: () => suppliers,
+    deferInit: true,
+  });
+
   assert.equal(controller.getState().status, 'loading');
   assert.equal(elements.loadingEl.hidden, false);
 
   controller.init();
   assert.equal(controller.getState().status, 'ready');
-  assert.equal(controller.getState().sortOrder, 'default');
-  assert.equal(elements.loadingEl.hidden, true);
-  assert.equal(elements.loadMoreBtn.hidden, false);
-  assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 12);
-  assert.ok(elements.statusTextEl.textContent.includes('21'));
+  assert.equal(controller.getState().currentPage, 1);
+  assert.equal(controller.getState().totalPages, 3);
+  assert.equal(elements.paginationEl.hidden, false);
+  assert.equal(elements.pagePrevBtn.disabled, true);
+  assert.equal(elements.pageNextBtn.disabled, false);
+  assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 9);
+  assert.match(elements.statusTextEl.textContent, /Página 1 de 3/);
+  assert.match(elements.pageNumbersEl.innerHTML, /data-page="1" aria-current="page"/);
+  assert.match(elements.pageNumbersEl.innerHTML, /data-page="3"/);
 
-  const cardIds = Array.from(elements.gridEl.innerHTML.matchAll(/data-partner-id="([^"]+)"/g)).map((m) => m[1]);
-  assert.deepEqual(cardIds.slice(0, 3), ['instal-show', 'opus', 'flamboyant-urbanismo']);
+  elements.pageNextBtn.dispatchEvent({ type: 'click' });
+  assert.equal(controller.getState().currentPage, 2);
+  assert.equal(elements.pagePrevBtn.disabled, false);
+  assert.equal(elements.pageNextBtn.disabled, false);
+  assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 9);
+  assert.match(elements.gridEl.innerHTML, /data-partner-id="fornecedor-10"/);
 
-  elements.loadMoreBtn.dispatchEvent({ type: 'click' });
-  assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 21);
-  assert.equal(elements.loadMoreBtn.hidden, true);
-});
-
-test('Dropdown Categoria em sentence case filtra por multi-seleção e Todas restaura os 21 parceiros', () => {
-  const { controller, elements } = createHarness();
-  assert.equal(elements.categoryToggleBtn._labelEl.textContent, 'Categoria');
-
-  elements.categoryToggleBtn.dispatchEvent({ type: 'click' });
-  assert.equal(elements.categoryMenuEl.hidden, false);
-  assert.equal(elements.categoryToggleBtn.getAttribute('aria-expanded'), 'true');
-
-  const hotCb = elements.categoryCheckboxes.find((c) => c.value === 'hotelaria');
-  hotCb.checked = true;
-  hotCb.dispatchEvent({ type: 'change' });
-  assert.equal(controller.getState().selectedCategories.length, 1);
-  assert.equal(elements.categoryToggleBtn._labelEl.textContent, 'Categoria (1)');
+  elements.pageNumbersEl.dispatchEvent({
+    type: 'click',
+    target: { closest: () => ({ dataset: { page: '3' } }) },
+  });
+  assert.equal(controller.getState().currentPage, 3);
+  assert.equal(elements.pagePrevBtn.disabled, false);
+  assert.equal(elements.pageNextBtn.disabled, true);
   assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 3);
-  assert.equal(elements.loadMoreBtn.hidden, true);
+  assert.match(elements.gridEl.innerHTML, /data-partner-id="fornecedor-21"/);
 
-  const indCb = elements.categoryCheckboxes.find((c) => c.value === 'industria');
-  indCb.checked = true;
-  indCb.dispatchEvent({ type: 'change' });
-  assert.equal(elements.categoryToggleBtn._labelEl.textContent, 'Categoria (2)');
-  assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 7);
+  elements.pagePrevBtn.dispatchEvent({ type: 'click' });
+  assert.equal(controller.getState().currentPage, 2);
 
-  elements.categoryAllBtn.dispatchEvent({ type: 'click' });
-  assert.equal(hotCb.checked, false);
-  assert.equal(indCb.checked, false);
-  assert.equal(elements.categoryToggleBtn._labelEl.textContent, 'Categoria');
-  assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, 12);
-  assert.equal(elements.loadMoreBtn.hidden, false);
+  const ascBtn = elements.sortOptionBtns.find((b) => b.dataset.sort === 'asc');
+  ascBtn.dispatchEvent({ type: 'click' });
+  assert.equal(controller.getState().sortOrder, 'asc');
+  assert.equal(controller.getState().currentPage, 1);
+  assert.match(elements.gridEl.innerHTML, /data-partner-id="amanco"/);
 });
 
-test('Dropdown Classificar por alterna entre Padrão, A a Z e Z a A e Escape fecha menus', () => {
+test('Controller oculta paginação quando há 9 ou menos fornecedores e Escape fecha Classificar por', () => {
   const { controller, elements } = createHarness();
+  assert.equal(controller.getState().status, 'ready');
+  assert.equal(controller.getState().totalPages, 1);
+  assert.equal(elements.paginationEl.hidden, true);
+  assert.equal((elements.gridEl.innerHTML.match(/data-partner-id=/g) || []).length, PARTNERS_DATA.length);
+  assert.equal(elements.statusTextEl.textContent, `Resultados: ${PARTNERS_DATA.length}`);
 
   elements.sortToggleBtn.dispatchEvent({ type: 'click' });
   assert.equal(elements.sortMenuEl.hidden, false);
-
-  const descBtn = elements.sortOptionBtns.find((b) => b.dataset.sort === 'desc');
-  descBtn.dispatchEvent({ type: 'click' });
-  assert.equal(controller.getState().sortOrder, 'desc');
-  assert.equal(elements.sortMenuEl.hidden, true);
-  assert.match(elements.gridEl.innerHTML, /data-partner-id="top-construtora"/);
-
-  const defBtn = elements.sortOptionBtns.find((b) => b.dataset.sort === 'default');
-  defBtn.dispatchEvent({ type: 'click' });
-  assert.equal(controller.getState().sortOrder, 'default');
-  const cardIds = Array.from(elements.gridEl.innerHTML.matchAll(/data-partner-id="([^"]+)"/g)).map((m) => m[1]);
-  assert.deepEqual(cardIds.slice(0, 3), ['instal-show', 'opus', 'flamboyant-urbanismo']);
-
-  elements.categoryToggleBtn.dispatchEvent({ type: 'click' });
-  assert.equal(elements.categoryMenuEl.hidden, false);
   elements.documentTarget.dispatchEvent({ type: 'keydown', key: 'Escape' });
-  assert.equal(elements.categoryMenuEl.hidden, true);
+  assert.equal(elements.sortMenuEl.hidden, true);
 });
 
 test('Controller trata estado de erro e recupera com Tentar novamente', () => {

@@ -27,6 +27,7 @@ $routes = [
     '/sair' => 'logout.php',
 ];
 $legacy = [
+    '/parceiros' => '/', '/parceiros.html' => '/',
     '/cliente' => '/portal-cliente', '/cliente.php' => '/portal-cliente', '/portal-cliente.html' => '/portal-cliente', '/cadastro.php' => '/portal-cliente/cadastro', '/login.php' => '/portal-cliente/entrar',
     '/recuperar-senha.php' => '/portal-cliente/recuperar-senha', '/redefinir-senha.php' => '/portal-cliente/redefinir-senha',
     '/admin/index.php' => '/admin', '/admin/login.php' => '/admin/entrar',

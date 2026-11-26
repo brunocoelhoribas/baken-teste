@@ -871,7 +871,7 @@
     .home-parceria {
       padding: 6.5rem 0 5.5rem;
       background: linear-gradient(180deg, #fbfbfa 0%, #f5f4f0 100%);
-      overflow: visible;
+      overflow-x: hidden;
       border-top: 1px solid rgba(15, 15, 15, 0.06);
       border-bottom: 1px solid rgba(15, 15, 15, 0.06);
     }
@@ -879,6 +879,12 @@
     .sec-header--center {
       text-align: center;
       margin-bottom: 1.75rem;
+    }
+
+    .clients-carousel {
+      position: relative;
+      max-width: 1180px;
+      margin: 0 auto;
     }
 
     .partners-showcase {
@@ -895,7 +901,7 @@
       position: absolute;
       inset: 0;
       transform-style: preserve-3d;
-      transform: translateY(-32px);
+      transform: translateY(-28px);
     }
 
     .partner-orbit__item {
@@ -923,12 +929,17 @@
       background: rgba(255, 255, 255, 0.94);
       box-shadow: 0 12px 26px rgba(20, 18, 13, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       backface-visibility: hidden;
+      cursor: pointer;
       transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, filter 0.35s ease;
     }
 
+    .partner-orbit__item.is-active .partner-card,
     .partner-card:hover {
       border-color: rgba(185, 147, 70, 0.55);
-      box-shadow: 0 16px 32px rgba(20, 18, 13, 0.12);
+      box-shadow: 0 16px 34px rgba(20, 18, 13, 0.13);
+    }
+
+    .partner-card:hover {
       transform: translateY(-7px) scale(1.03);
     }
 
@@ -941,8 +952,49 @@
       transition: filter 0.35s ease;
     }
 
+    .partner-orbit__item.is-active .partner-card img,
     .partner-card:hover img {
       filter: grayscale(0) contrast(1) opacity(1);
+    }
+
+    .clients-carousel__btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 120;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(26, 26, 26, 0.14);
+      background: #ffffff;
+      color: #1a1a1a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(15, 15, 15, 0.08);
+      cursor: pointer;
+      transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .clients-carousel__btn--prev {
+      left: 0.75rem;
+    }
+
+    .clients-carousel__btn--next {
+      right: 0.75rem;
+    }
+
+    .clients-carousel__btn:hover {
+      border-color: #c8102e;
+      color: #c8102e;
+      box-shadow: 0 10px 24px rgba(15, 15, 15, 0.12);
+    }
+
+    .clients-carousel__btn:focus-visible {
+      outline: 2px solid #c8102e;
+      outline-offset: 2px;
+      border-color: #c8102e;
+      color: #c8102e;
     }
 
     @media (max-width: 700px) {
@@ -976,11 +1028,30 @@
       .partner-card img {
         max-height: 64px;
       }
+
+      .clients-carousel__controls {
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+      }
+
+      .clients-carousel__btn {
+        position: static;
+        transform: none;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .partner-orbit__item {
+      .partner-orbit__item,
+      .partner-card,
+      .partner-card img,
+      .clients-carousel__btn {
         transition: none;
+      }
+
+      .partner-card:hover {
+        transform: none;
       }
     }
 
@@ -1369,7 +1440,6 @@
             <li><a href="/sobre" class="nav-link" id="nav-sobre">Sobre</a></li>
             <li><a href="/servicos" class="nav-link" id="nav-servicos">Serviços</a></li>
             <li><a href="/obras" class="nav-link" id="nav-obras">Obras</a></li>
-            <li><a href="/parceiros" class="nav-link" id="nav-parceiros">Parceiros</a></li>
             <li><a href="/blog" class="nav-link" id="nav-blog">Blog</a></li>
             <li><a href="/contato" class="nav-link" id="nav-contato">Contato</a></li>
           </ul>
@@ -1392,7 +1462,6 @@
       <li><a href="/sobre" class="mobile-nav-link">Sobre</a></li>
       <li><a href="/servicos" class="mobile-nav-link">Serviços</a></li>
       <li><a href="/obras" class="mobile-nav-link">Obras</a></li>
-      <li><a href="/parceiros" class="mobile-nav-link">Parceiros</a></li>
       <li><a href="/blog" class="mobile-nav-link">Blog</a></li>
       <li><a href="/contato" class="mobile-nav-link">Contato</a></li>
     </ul>
@@ -1876,49 +1945,89 @@
     <section class="home-parceria" id="parceria">
       <div class="container">
         <div class="sec-header sec-header--center fade-up">
-          <div class="sec-header__kicker">Parceiros</div>
+          <div class="sec-header__kicker">Clientes</div>
           <h2 class="sec-header__title">Parceria e Confiança</h2>
         </div>
       </div>
 
-      <div class="partners-showcase fade-up" aria-label="Parceiros Baken">
-        <div class="partners-orbit">
-          <div class="partner-orbit__item" style="--position: 0">
-            <div class="partner-card"><img src="/img/clientes/flamboyant-urbanismo.png" alt="Flamboyant Urbanismo"
-                loading="lazy"></div>
-          </div>
-          <div class="partner-orbit__item" style="--position: 1">
-            <div class="partner-card"><img src="/img/clientes/jbs.png" alt="JBS" loading="lazy"></div>
-          </div>
-          <div class="partner-orbit__item" style="--position: 2">
-            <div class="partner-card"><img src="/img/clientes/terral.jpg" alt="Terral" loading="lazy"></div>
-          </div>
-          <div class="partner-orbit__item" style="--position: 3">
-            <div class="partner-card"><img src="/img/clientes/opus.jpg" alt="Opus" loading="lazy"></div>
-          </div>
-          <div class="partner-orbit__item" style="--position: 4">
-            <div class="partner-card"><img src="/img/clientes/ebm.png" alt="EBM Desenvolvimento Imobiliário"
-                loading="lazy"></div>
-          </div>
-          <div class="partner-orbit__item" style="--position: 5">
-            <div class="partner-card"><img src="/img/clientes/toctao.png" alt="Grupo Toctao" loading="lazy"></div>
-          </div>
-          <div class="partner-orbit__item" style="--position: 6">
-            <div class="partner-card"><img src="/img/clientes/jose-alves.jpg" alt="Grupo José Alves" loading="lazy">
+      <div class="clients-carousel fade-up" aria-label="Clientes Baken">
+        <div class="partners-showcase">
+          <div class="partners-orbit" id="clients-carousel-track">
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/jbs.png" alt="JBS" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/flamboyant-urbanismo.png" alt="Flamboyant Urbanismo" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/mega-polo.png" alt="Mega Polo Moda" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/refrescos-bandeirantes.jpg" alt="Refrescos Bandeirantes (Coca-Cola)" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/jose-alves.jpg" alt="Grupo José Alves" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/flamboyant.jpg" alt="Flamboyant Shopping" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/passeio-das-aguas.jpg" alt="Passeio das Águas Shopping" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/mega-moda.png" alt="Mega Moda Shopping" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/sun-pharma.jpg" alt="Sun Pharma" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/golden-tulip.jpg" alt="Golden Tulip" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/san-marino.jpg" alt="San Marino Suíte Hotel" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/adress-west-side.jpg" alt="Address West Side Hotel Residence" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/dream-park.png" alt="Dream Park" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/top.png" alt="TOP Construtora e Incorporadora" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/newinc.jpg" alt="Newinc Incorporadora" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/mac.png" alt="MAC Construtora e Incorporadora" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/ebm.png" alt="EBM Desenvolvimento Imobiliário" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/toctao.png" alt="Grupo Toctao" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/opus.jpg" alt="Opus Incorporadora" loading="eager"></div>
+            </div>
+            <div class="partner-orbit__item">
+              <div class="partner-card"><img src="/img/clientes/terral.jpg" alt="Terral Incorporadora" loading="eager"></div>
             </div>
           </div>
-          <div class="partner-orbit__item" style="--position: 7">
-            <div class="partner-card"><img src="/img/clientes/refrescos-bandeirantes.jpg"
-                alt="Refrescos Bandeirantes (Coca-Cola)" loading="lazy"></div>
-          </div>
-          <div class="partner-orbit__item" style="--position: 8">
-            <div class="partner-card"><img src="/img/clientes/mega-polo.png" alt="Mega Polo" loading="lazy"></div>
-          </div>
         </div>
-      </div>
 
-      <div class="container" style="text-align: center; margin-top: 2.25rem;">
-        <a href="/parceiros" class="btn btn--outline-dark">Ver todos os parceiros</a>
+        <div class="clients-carousel__controls">
+          <button type="button" class="clients-carousel__btn clients-carousel__btn--prev" id="clients-prev" aria-label="Clientes anteriores">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <button type="button" class="clients-carousel__btn clients-carousel__btn--next" id="clients-next" aria-label="Próximos clientes">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1999,7 +2108,6 @@
               <li><a href="/sobre" class="footer-link">Sobre a Empresa</a></li>
               <li><a href="/servicos" class="footer-link">Serviços</a></li>
               <li><a href="/obras" class="footer-link">Portfólio de Obras</a></li>
-              <li><a href="/parceiros" class="footer-link">Nossos Parceiros</a></li>
               <li><a href="/blog" class="footer-link">Blog</a></li>
               <li><a href="/contato" class="footer-link">Contato</a></li>
             </ul>
@@ -2067,54 +2175,183 @@
   <script src="/js/main.js"></script>
   <script>
     (() => {
+      const carousel = document.querySelector('.clients-carousel');
       const showcase = document.querySelector('.partners-showcase');
-      const slides = Array.from(document.querySelectorAll('.partner-orbit__item'));
+      const track = document.getElementById('clients-carousel-track');
+      const prevBtn = document.getElementById('clients-prev');
+      const nextBtn = document.getElementById('clients-next');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      if (!showcase || !slides.length) return;
+      if (!carousel || !showcase || !track) return;
 
-      let rotation = 0;
-      let frame;
+      const slides = Array.from(track.querySelectorAll('.partner-orbit__item'));
+      const total = slides.length;
+      if (!total) return;
+
+      const VISIBLE_SLOTS = 9;
+      const slotAngle = (Math.PI * 2) / VISIBLE_SLOTS;
+
+      let activeIndex = 0;
       let paused = reduceMotion.matches;
-      let lastFrame = 0;
+      let dragging = false;
+      let lastTime = 0;
+      let tween = null;
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchLastX = 0;
+      let touchLock = null;
+
+      const wrapIndex = (val) => ((val % total) + total) % total;
+
+      const shortestDelta = (index, target) => {
+        let d = (index - target) % total;
+        if (d > total / 2) d -= total;
+        if (d < -total / 2) d += total;
+        if (d < -total / 2) d += total;
+        return d;
+      };
 
       const render = () => {
         const compact = window.innerWidth <= 700;
-        // No celular o raio precisa considerar a largura do card. Assim os
-        // itens continuam circulando sem criar uma barra de rolagem lateral.
         const radiusX = compact
           ? Math.max(0, Math.min(235, (showcase.clientWidth - 177) / 2))
           : Math.min(580, showcase.clientWidth * 0.52);
         const radiusY = compact ? 24 : 36;
 
         slides.forEach((slide, index) => {
-          const angle = rotation + (index / slides.length) * Math.PI * 2;
+          const d = shortestDelta(index, activeIndex);
+          const absD = Math.abs(d);
+
+          if (absD >= 4.5) {
+            slide.style.visibility = 'hidden';
+            slide.style.opacity = '0';
+            slide.style.pointerEvents = 'none';
+            slide.style.zIndex = '0';
+            slide.classList.remove('is-active');
+            return;
+          }
+
+          const angle = Math.PI / 2 + d * slotAngle;
           const depth = (Math.sin(angle) + 1) / 2;
           const x = Math.cos(angle) * radiusX;
           const y = Math.sin(angle) * radiusY;
           const scale = 0.72 + Math.pow(depth, 2) * 0.32;
 
+          let opacity = 0.38 + Math.pow(depth, 1.6) * 0.5;
+          if (absD > 3.6) {
+            opacity *= Math.max(0, 1 - (absD - 3.6) / 0.9);
+          }
+
+          const isCenter = absD < 0.45;
+          if (isCenter) {
+            opacity = 1;
+            slide.classList.add('is-active');
+          } else {
+            slide.classList.remove('is-active');
+          }
+
+          slide.style.visibility = 'visible';
           slide.style.transform = `translateX(${x}px) translateY(${y}px) translateZ(${Math.round(depth * 160)}px) scale(${scale})`;
-          slide.style.opacity = String(0.38 + Math.pow(depth, 1.6) * 0.5);
+          slide.style.opacity = String(opacity);
           slide.style.zIndex = String(Math.round(depth * 100));
-          slide.style.pointerEvents = depth > 0.62 ? 'auto' : 'none';
+          slide.style.pointerEvents = depth > 0.55 ? 'auto' : 'none';
         });
       };
 
-      const animate = (time) => {
-        if (!lastFrame) lastFrame = time;
-        const elapsed = time - lastFrame;
-        lastFrame = time;
-        if (!paused) rotation += elapsed * (window.innerWidth <= 700 ? 0.00024 : 0.00012);
-        render();
-        frame = window.requestAnimationFrame(animate);
+      const stepBy = (delta) => {
+        if (reduceMotion.matches) {
+          tween = null;
+          activeIndex = wrapIndex(activeIndex + delta);
+          render();
+          return;
+        }
+        const from = tween ? tween.current : activeIndex;
+        tween = {
+          from: from,
+          delta: delta,
+          current: from,
+          startTime: performance.now(),
+          duration: 420,
+        };
       };
 
-      showcase.addEventListener('mouseenter', () => { paused = true; });
-      showcase.addEventListener('mouseleave', () => { paused = reduceMotion.matches; });
-      window.addEventListener('resize', render);
+      const tick = (now) => {
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
 
-      // Safari/iOS mais antigos expõem apenas addListener no MediaQueryList.
-      // Sem esse fallback, o script é interrompido antes da animação começar.
+        if (tween) {
+          const progress = Math.min(1, (now - tween.startTime) / tween.duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const nextValue = tween.from + tween.delta * eased;
+          tween.current = nextValue;
+          activeIndex = wrapIndex(nextValue);
+          render();
+          if (progress >= 1) tween = null;
+        } else if (!paused && !dragging && !reduceMotion.matches) {
+          const speed = window.innerWidth <= 700 ? 0.42 : 0.36;
+          activeIndex = wrapIndex(activeIndex + speed * dt);
+          render();
+        }
+
+        window.requestAnimationFrame(tick);
+      };
+
+      if (prevBtn) prevBtn.addEventListener('click', () => stepBy(-1));
+      if (nextBtn) nextBtn.addEventListener('click', () => stepBy(1));
+
+      slides.forEach((slide, index) => {
+        slide.addEventListener('click', () => {
+          if (dragging) return;
+          const d = shortestDelta(index, activeIndex);
+          if (Math.abs(d) >= 0.45 && Math.abs(d) < 2.2) {
+            stepBy(d);
+          }
+        });
+      });
+
+      carousel.addEventListener('mouseenter', () => { paused = true; });
+      carousel.addEventListener('mouseleave', () => { paused = reduceMotion.matches; });
+      carousel.addEventListener('focusin', () => { paused = true; });
+      carousel.addEventListener('focusout', (e) => {
+        if (!carousel.contains(e.relatedTarget)) {
+          paused = reduceMotion.matches;
+        }
+      });
+
+      showcase.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        tween = null;
+        dragging = true;
+        touchLock = null;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchLastX = touchStartX;
+      }, { passive: true });
+
+      showcase.addEventListener('touchmove', (e) => {
+        if (!dragging || !e.touches || !e.touches.length) return;
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        if (touchLock === null) {
+          const dx = Math.abs(x - touchStartX);
+          const dy = Math.abs(y - touchStartY);
+          if (dx > 6 || dy > 6) {
+            touchLock = dx >= dy ? 'h' : 'v';
+          }
+        }
+        if (touchLock === 'h') {
+          activeIndex = wrapIndex(activeIndex - (x - touchLastX) / 140);
+          render();
+        }
+        touchLastX = x;
+      }, { passive: true });
+
+      showcase.addEventListener('touchend', () => {
+        dragging = false;
+        touchLock = null;
+      }, { passive: true });
+
       const syncMotionPreference = () => { paused = reduceMotion.matches; };
       if (typeof reduceMotion.addEventListener === 'function') {
         reduceMotion.addEventListener('change', syncMotionPreference);
@@ -2122,8 +2359,9 @@
         reduceMotion.addListener(syncMotionPreference);
       }
 
+      window.addEventListener('resize', render);
       render();
-      frame = window.requestAnimationFrame(animate);
+      window.requestAnimationFrame(tick);
     })();
   </script>
 </body>

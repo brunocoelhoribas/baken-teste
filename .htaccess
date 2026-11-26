@@ -19,6 +19,7 @@ RewriteCond %{THE_REQUEST} \s/+admin(?:/index)?\.php[\s?] [NC]
 RewriteRule ^admin(?:/index)?\.php$ /admin [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+admin/login\.php[\s?] [NC]
 RewriteRule ^admin/login\.php$ /admin/entrar [R=301,L]
+RewriteRule ^parceiros(?:\.html)?/?$ / [R=302,L,NC]
 
 RewriteRule ^portal-cliente$ cliente.php [L]
 RewriteRule ^portal-cliente/cadastro$ cadastro.php [L]

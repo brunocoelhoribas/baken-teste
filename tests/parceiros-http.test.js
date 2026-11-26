@@ -63,17 +63,16 @@ test('Integração HTTP local com router.php para /parceiros', async (t) => {
   await waitForServer(port);
 
   const pageRes = await request(port, '/parceiros');
-  assert.equal(pageRes.status, 200);
-  assert.match(pageRes.headers['content-type'] || '', /text\/html/);
-  assert.match(pageRes.body, /Nossos Parceiros/);
+  assert.equal(pageRes.status, 302);
+  assert.equal(pageRes.headers.location, '/');
 
   const redirectRes = await request(port, '/parceiros.html');
-  assert.equal(redirectRes.status, 301);
-  assert.equal(redirectRes.headers.location, '/parceiros');
+  assert.equal(redirectRes.status, 302);
+  assert.equal(redirectRes.headers.location, '/');
 
   for (const asset of ['/css/parceiros.css', '/js/parceiros-data.js', '/js/parceiros.js']) {
     const assetRes = await request(port, asset);
-    assert.equal(assetRes.status, 200, `Asset falhou: ${asset}`);
+    assert.equal(assetRes.status, 200, `Asset dormente ainda acessível: ${asset}`);
   }
 
   const privateRes = await request(port, '/tests/parceiros-data.test.js');
