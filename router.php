@@ -35,7 +35,7 @@ if (isset($legacy[$path])) { header('Location: ' . $legacy[$path], true, 302); e
 if (isset($routes[$path])) { require __DIR__ . '/' . $routes[$path]; exit; }
 
 // Qualquer implementação, configuração ou dado privado é inacessível pela web.
-if (preg_match('#^/(?:api|admin|lib|private-data|vendor|scripts|docs|backup_site_antigo)(?:/|$)|^/(?:config(?:\.local)?\.php|composer\.(?:json|lock)|router\.php|\.env|\.git|\.htaccess|vercel\.json)#i', $path)) {
+if (preg_match('#^/(?:api|admin|lib|private-data|vendor|scripts|tests|docs|backup_site_antigo)(?:/|$)|^/(?:config(?:\.local)?\.php|composer\.(?:json|lock)|router\.php|\.env|\.git|\.htaccess|vercel\.json)#i', $path)) {
     http_response_code(404);
     exit('Not Found');
 }

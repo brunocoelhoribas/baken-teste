@@ -1,7 +1,7 @@
 RewriteEngine On
 
 # Nunca exponha implementação, segredos ou dados persistidos pela web.
-RewriteRule ^(?:lib|private-data|vendor|backup_site_antigo)/ - [F,L,NC]
+RewriteRule ^(?:lib|private-data|vendor|tests|backup_site_antigo)/ - [F,L,NC]
 RewriteRule ^(?:config(?:\.local)?\.php|composer\.(?:json|lock)|\.env)$ - [F,L,NC]
 
 # URLs públicas do portal restrito.

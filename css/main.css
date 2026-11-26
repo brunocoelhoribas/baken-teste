@@ -1372,6 +1372,17 @@ h1, h2, h3, h4, h5, h6 {
 .fade-up.delay-4 { transition-delay: 0.4s; }
 
 /* 21. RESPONSIVE */
+@media (max-width: 1200px) and (min-width: 1025px) {
+  .site-nav,
+  .nav-links {
+    gap: 1.25rem;
+  }
+
+  .nav-link {
+    font-size: 0.8125rem;
+  }
+}
+
 @media (max-width: 1024px) {
   :root { --container-pad: 1.5rem; }
 
