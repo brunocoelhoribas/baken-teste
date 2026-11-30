@@ -1,0 +1,44 @@
+# Baken Construtora
+
+> Baken Construtora LTDA (CNPJ 01.763.579/0001-07) é uma empresa de engenharia especializada em instalações elétricas, instalações hidráulicas e sistemas de combate a incêndio para o segmento vertical em Goiânia e região (Goiás, Brasil). Com mais de 15 anos de experiência, mais de 200 obras concluídas e mais de 1.000.000 m² executados, atua em empreendimentos residenciais e comerciais de médio e alto padrão, shoppings, hotéis e indústrias, incluindo kits industrializados pré-montados e testados em bancada. A Baken Construtora também é Patrocinadora Oficial do Instal Show 2027 (16 e 17 de junho de 2027, Arca, São Paulo, SP).
+
+## Páginas principais
+
+- [Início](https://www.baken.com.br/): Apresentação institucional, especialidades, números de atuação, obras em destaque, clientes e perguntas frequentes (FAQ).
+- [Serviços](https://www.baken.com.br/servicos): Detalhamento técnico de Instalações Elétricas, Instalações Hidráulicas e Combate a Incêndio.
+- [Obras](https://www.baken.com.br/obras): Portfólio de empreendimentos entregues e em andamento em Goiânia e região.
+- [Sobre](https://www.baken.com.br/sobre): História da Baken Construtora, valores (transparência, responsabilidade e eficiência) e diferenciais operacionais.
+- [Blog](https://www.baken.com.br/blog): Artigos técnicos de engenharia predial e instalações para o segmento vertical.
+- [Contato](https://www.baken.com.br/contato): Formulário de orçamento com retorno em até 24 horas úteis e canais de atendimento comercial.
+- [Política de Privacidade](https://www.baken.com.br/politica-privacidade): Diretrizes de tratamento de dados pessoais em conformidade com a LGPD.
+
+## Especialidades e normas técnicas
+
+- **Instalações Elétricas**: Baixa e média tensão, cabeamento estruturado, SPDA (para-raios), automação predial, subestações, quadros de distribuição, iluminação de emergência, CFTV e dados, em conformidade com ABNT NBR 5410 e NBR 5419.
+- **Instalações Hidráulicas**: Água fria e água quente, esgoto sanitário (incluindo Sistema Redux para conforto acústico), águas pluviais, reuso de água, bombeamento hidráulico, reservatórios, cisternas, irrigação, piscinas e SPAs, em conformidade com ABNT NBR 5626 e NBR 15575.
+- **Combate a Incêndio**: Detecção e alarme, chuveiros automáticos (sprinklers), sistemas ranhurados (Grooved), hidrantes e mangotinhos, extintores, pressurização de escadas, iluminação de emergência, sinalização de segurança e gases especiais, conforme ABNT NBR 17240, NBR 10897 e Instruções Técnicas do Corpo de Bombeiros Militar do Estado de Goiás (CBMGO).
+- **Kits Industrializados**: Conjuntos pré-montados (PEX, PPR, barriletes e redes ranhuradas Grooved) submetidos a testes de pressão e estanqueidade em bancada antes da entrega em obra, reduzindo em até 70% o tempo de montagem das prumadas prediais.
+
+## Artigos técnicos (Blog)
+
+- [Baken Construtora é Patrocinadora Oficial do Instal Show 2027](https://www.baken.com.br/blog/instal-show-2027): Participação oficial da Baken na 4ª edição do Instal Show (feira de negócios e congresso técnico de instalações prediais), dias 16 e 17 de junho de 2027 na Arca, em São Paulo (SP). Site oficial do evento: https://instalshow.com.br.
+- [Kits Hidráulicos e de Incêndio Baken: Produtividade e Industrialização em Obras](https://www.baken.com.br/blog/kits-instalacao-hidraulica-incendio): Montagem industrializada, testes de estanqueidade e redução de prazos na construção civil.
+- [Sistema Redux: O Fim dos Ruídos de Esgoto em Edifícios Residenciais](https://www.baken.com.br/blog/sistema-redux-esgoto-silencioso): Tubulação multicamada com reforço mineral, abraçadeiras acústicas e conformidade com a ABNT NBR 15575.
+- [Sistemas Grooved e Sprinklers em Edifícios Verticais: Produtividade e Segurança Contra Incêndio](https://www.baken.com.br/blog/sistemas-grooved-sprinklers-combate-incendio): Acoplamentos ranhurados, redes de sprinklers, Válvula de Governo e Alarme (VGA) e conformidade com a ABNT NBR 10897.
+- [Instalações Elétricas em Edifícios de Alto Padrão](https://www.baken.com.br/blog/instalacoes-eletricas-edificios-alto-padrao): Infraestrutura elétrica, barramento blindado (busway), NBR 5410, NBR 5419 e preparação para mobilidade elétrica.
+- [Antes de fechar as paredes: o que conferir nas instalações do seu edifício?](https://www.baken.com.br/blog/antes-de-fechar-as-paredes): Pontos de inspeção técnica em elétrica, hidráulica e proteção contra incêndio antes da etapa de acabamentos.
+
+## Contato e localização
+
+- **Razão Social**: Baken Construtora LTDA
+- **CNPJ**: 01.763.579/0001-07
+- **Endereço**: Av. Ville, 2891, Quadra 43, Lote 03, Moinho dos Ventos, Goiânia, GO, CEP 74.371-580
+- **Telefone**: +55 (62) 99950-9148
+- **WhatsApp**: +55 (62) 99650-9148
+- **E-mail**: contato@baken.com.br
+- **Horário de atendimento**: Segunda a Sexta, 08h às 18h; Sábado, 08h às 12h
+- **Prazo de resposta para orçamentos**: Em até 24 horas úteis
+
+## Assistência técnica pós-obra
+
+- **Portal do Cliente**: https://www.baken.com.br/portal-cliente (acesso restrito a clientes cadastrados para abertura e acompanhamento de chamados de assistência técnica).

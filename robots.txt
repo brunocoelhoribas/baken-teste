@@ -1,0 +1,100 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin
+Disallow: /portal-cliente
+Disallow: /api/
+Disallow: /lib/
+Disallow: /private-data/
+Disallow: /obrigado-whatsapp
+Disallow: /obrigado-formulario
+Disallow: /logo-preview
+
+Sitemap: https://www.baken.com.br/sitemap.xml

@@ -15,11 +15,20 @@
   <title>Blog de Engenharia & Instalações Prediais — Baken Construtora</title>
   <meta name="description"
     content="Artigos técnicos, inovações em kits de instalação hidráulica e combate a incêndio, arquitetura 3D e tecnologia predial de alta performance.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://www.baken.com.br/blog">
   <meta property="og:title" content="Blog de Engenharia & Instalações Prediais — Baken Construtora">
   <meta property="og:description"
     content="Artigos técnicos sobre kits industrializados de hidráulica e incêndio, barramento blindado, sistema redux e engenharia predial vertical.">
+  <meta property="og:url" content="https://www.baken.com.br/blog">
+  <meta property="og:site_name" content="Baken Construtora">
+  <meta property="og:locale" content="pt_BR">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="/img/blog/kits-instalacao-hidraulica-incendio.jpg">
+  <meta property="og:image" content="https://www.baken.com.br/img/blog/kits-instalacao-hidraulica-incendio.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Blog de Engenharia e Instalações Prediais, Baken Construtora">
+  <meta name="twitter:description" content="Artigos técnicos sobre kits industrializados, sistema Redux, grooved e sprinklers e instalações elétricas em edifícios verticais.">
+  <meta name="twitter:image" content="https://www.baken.com.br/img/blog/kits-instalacao-hidraulica-incendio.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -160,11 +169,29 @@
       aspect-ratio: 16 / 9;
     }
 
+    .featured-card__media.featured-card__media--contain {
+      background: #FFFFFF;
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: auto;
+      min-height: 360px;
+    }
+
     .featured-card__img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .featured-card__media--contain .featured-card__img {
+      width: auto;
+      max-width: 100%;
+      max-height: 440px;
+      height: auto;
+      object-fit: contain;
     }
 
     .featured-card__badge {
@@ -245,6 +272,15 @@
       height: 240px;
       overflow: hidden;
       background: #0F0F0F;
+    }
+
+    .blog-card__thumb--contain {
+      background: #F7F7F5;
+      padding: 0.75rem;
+    }
+
+    .blog-card__thumb--contain .blog-card__img {
+      object-fit: contain;
     }
 
     .blog-card__img {
@@ -345,6 +381,15 @@
         aspect-ratio: 16 / 9;
       }
 
+      .featured-card__media.featured-card__media--contain {
+        aspect-ratio: auto;
+        min-height: 0;
+      }
+
+      .featured-card__media--contain .featured-card__img {
+        max-height: 360px;
+      }
+
       .featured-card__body {
         padding: 2.25rem;
       }
@@ -397,6 +442,11 @@
       .filter-btn {
         font-size: 0.75rem;
         padding: 0.4rem 0.85rem;
+      }
+
+      .blog-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
       }
     }
 
@@ -482,7 +532,7 @@
   <main>
     <!-- PAGE HERO -->
     <div class="page-hero">
-      <img class="page-hero__img" src="/img/obra-03.png" alt="">
+      <img class="page-hero__img" src="/img/obra-03.webp" alt="" fetchpriority="high" decoding="async">
       <div class="page-hero__line"></div>
       <div class="container">
         <div class="page-hero__content">
@@ -503,7 +553,8 @@
     <section class="blog-filters-section">
       <div class="container">
         <div class="blog-filters">
-          <button class="filter-btn active" data-filter="all">Todos os Artigos (5)</button>
+          <button class="filter-btn active" data-filter="all">Todos os Artigos (6)</button>
+          <button class="filter-btn" data-filter="eventos">Eventos</button>
           <button class="filter-btn" data-filter="obras">Gestão de Obras</button>
           <button class="filter-btn" data-filter="eletrica">Engenharia Elétrica</button>
           <button class="filter-btn" data-filter="hidraulica">Hidráulica Predial</button>
@@ -516,24 +567,24 @@
     <!-- ARTIGO EM DESTAQUE (FEATURED) -->
     <section class="featured-article">
       <div class="container">
-        <a href="/blog/antes-de-fechar-as-paredes" style="text-decoration:none;" class="featured-card"
-          data-category="obras">
-          <div class="featured-card__media">
-            <img src="/img/blog/antes-de-fechar-as-paredes.jpg"
-              alt="Antes de fechar as paredes: o que conferir nas instalações do seu edifício?" class="featured-card__img">
-            <span class="featured-card__badge">Checklist de Obra</span>
+        <a href="/blog/instal-show-2027" style="text-decoration:none;" class="featured-card"
+          data-category="eventos">
+          <div class="featured-card__media featured-card__media--contain">
+            <img src="/img/blog/instal-show-2027.webp"
+              alt="Baken Construtora é Patrocinadora Oficial do Instal Show 2027" class="featured-card__img" decoding="async">
+            <span class="featured-card__badge">Eventos</span>
           </div>
           <div class="featured-card__body">
             <div class="featured-meta">
-              <span class="tag">GESTÃO DE OBRAS</span>
+              <span class="tag">EVENTOS</span>
               <span>•</span>
-              <span>13 de Novembro, 2026</span>
+              <span>27 de Novembro, 2026</span>
               <span>•</span>
-              <span>5 min de leitura</span>
+              <span>3 min de leitura</span>
             </div>
-            <h2 class="featured-title">Antes de fechar as paredes: o que conferir nas instalações do seu edifício?</h2>
+            <h2 class="featured-title">Baken Construtora é Patrocinadora Oficial do Instal Show 2027</h2>
             <p class="featured-excerpt">
-              Elétrica, hidráulica e proteção contra incêndio precisam de acompanhamento antes de desaparecerem sob os acabamentos. Veja quais pontos devem entrar nessa conferência.
+              Em 2027, o setor volta a se encontrar. Confira data, local e os detalhes da participação da Baken Construtora na 4ª edição do evento na Arca, em São Paulo (SP).
             </p>
             <span class="btn btn--primary">Ler Artigo Completo</span>
           </div>
@@ -544,13 +595,40 @@
     <!-- GRID DE ARTIGOS -->
     <section class="blog-feed" style="padding: 0 0 5rem;">
       <div class="container">
-        <div class="blog-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+        <div class="blog-grid">
+
+          <a href="/blog/antes-de-fechar-as-paredes" class="blog-card" data-category="obras">
+            <div class="blog-card__thumb">
+              <img src="/img/blog/antes-de-fechar-as-paredes.webp"
+                alt="Antes de fechar as paredes: o que conferir nas instalações do seu edifício?"
+                class="blog-card__img" loading="lazy" decoding="async">
+              <span class="blog-card__badge">Checklist de Obra</span>
+            </div>
+            <div class="blog-card__content">
+              <div class="blog-card__meta">
+                <span>13 de Novembro, 2026</span>
+                <span>•</span>
+                <span>5 min de leitura</span>
+              </div>
+              <h3 class="blog-card__title">Antes de fechar as paredes: o que conferir nas instalações do seu edifício?</h3>
+              <p class="blog-card__summary">
+                Elétrica, hidráulica e proteção contra incêndio precisam de acompanhamento antes de desaparecerem sob os acabamentos. Veja quais pontos devem entrar nessa conferência.
+              </p>
+              <div class="blog-card__footer">
+                <span>Ler Matéria</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </div>
+            </div>
+          </a>
 
           <a href="/blog/instalacoes-eletricas-edificios-alto-padrao" class="blog-card" data-category="eletrica">
             <div class="blog-card__thumb">
-              <img src="/img/blog/instalacoes-eletricas-edificios-alto-padrao.jpg"
+              <img src="/img/blog/instalacoes-eletricas-edificios-alto-padrao.webp"
                 alt="Instalações Elétricas em Edifícios de Alto Padrão"
-                class="blog-card__img">
+                class="blog-card__img" loading="lazy" decoding="async">
               <span class="blog-card__badge">Engenharia Elétrica</span>
             </div>
             <div class="blog-card__content">
@@ -575,9 +653,9 @@
 
           <a href="/blog/sistema-redux-esgoto-silencioso" class="blog-card" data-category="hidraulica">
             <div class="blog-card__thumb">
-              <img src="/img/blog/sistema-redux-esgoto-silencioso.jpg"
+              <img src="/img/blog/sistema-redux-esgoto-silencioso.webp"
                 alt="Sistema Redux: O Fim dos Ruídos de Esgoto em Edifícios Residenciais de Alto Padrão"
-                class="blog-card__img">
+                class="blog-card__img" loading="lazy" decoding="async">
               <span class="blog-card__badge">Hidráulica Predial</span>
             </div>
             <div class="blog-card__content">
@@ -603,8 +681,8 @@
 
           <a href="/blog/sistemas-grooved-sprinklers-combate-incendio" class="blog-card" data-category="incendio">
             <div class="blog-card__thumb">
-              <img src="/img/blog/sistema-fire-sprinklers.jpg"
-                alt="Sistemas Grooved e Sprinklers em Edifícios Verticais" class="blog-card__img">
+              <img src="/img/blog/sistema-fire-sprinklers.webp"
+                alt="Sistemas Grooved e Sprinklers em Edifícios Verticais" class="blog-card__img" loading="lazy" decoding="async">
               <span class="blog-card__badge">Combate a Incêndio</span>
             </div>
             <div class="blog-card__content">
@@ -631,8 +709,8 @@
 
           <a href="/blog/kits-instalacao-hidraulica-incendio" class="blog-card" data-category="kits">
             <div class="blog-card__thumb">
-              <img src="/img/blog/kits-instalacao-hidraulica-incendio.jpg" alt="Kits Hidráulicos e de Incêndio Baken"
-                class="blog-card__img">
+              <img src="/img/blog/kits-instalacao-hidraulica-incendio.webp" alt="Kits Hidráulicos e de Incêndio Baken"
+                class="blog-card__img" loading="lazy" decoding="async">
               <span class="blog-card__badge">Kits de Instalação</span>
             </div>
             <div class="blog-card__content">

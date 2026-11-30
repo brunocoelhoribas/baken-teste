@@ -3,9 +3,6 @@
    Version: 2.0
    ============================================================ */
 
-/* 1. GOOGLE FONTS IMPORT */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap');
-
 /* 2. CSS CUSTOM PROPERTIES (TOKENS) */
 :root {
   /* Colors */

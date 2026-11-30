@@ -146,23 +146,39 @@
   const lerpFactor = 0.08; // Suavização (lerp) do tempo do vídeo ao rolar
 
   if (video) {
-    // O servidor local de prévia não oferece range requests para o MP4.
-    // Carregar um Blob local preserva o seek do vídeo durante o scroll.
-    if (isLocalPreview) {
-      const localVideoSource = video.querySelector('source[src]');
-      if (localVideoSource) {
-        fetch(localVideoSource.src)
-          .then(function (response) {
-            if (!response.ok) throw new Error('Não foi possível carregar o vídeo local.');
-            return response.blob();
-          })
-          .then(function (blob) {
-            video.src = URL.createObjectURL(blob);
-            video.load();
-          })
-          .catch(function () {
-            // Mantém o carregamento padrão quando a prévia não estiver disponível.
-          });
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const isConstrainedNetwork = Boolean(
+      conn && (conn.saveData || ['slow-2g', '2g'].includes(conn.effectiveType))
+    );
+
+    if (!isConstrainedNetwork) {
+      // O servidor local de prévia não oferece range requests para o MP4.
+      // Carregar um Blob local preserva o seek do vídeo durante o scroll.
+      if (isLocalPreview) {
+        const localVideoSource = video.querySelector('source[src]');
+        if (localVideoSource) {
+          fetch(localVideoSource.src)
+            .then(function (response) {
+              if (!response.ok) throw new Error('Não foi possível carregar o vídeo local.');
+              return response.blob();
+            })
+            .then(function (blob) {
+              video.src = URL.createObjectURL(blob);
+              video.load();
+            })
+            .catch(function () {
+              // Mantém o carregamento padrão quando a prévia não estiver disponível.
+            });
+        }
+      } else {
+        const enableAutoPreload = function () {
+          video.preload = 'auto';
+        };
+        if (document.readyState === 'complete') {
+          enableAutoPreload();
+        } else {
+          window.addEventListener('load', enableAutoPreload, { once: true });
+        }
       }
     }
 

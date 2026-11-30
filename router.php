@@ -52,11 +52,12 @@ $mimeTypes = [
     'css' => 'text/css; charset=utf-8', 'js' => 'application/javascript; charset=utf-8',
     'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp',
     'gif' => 'image/gif', 'svg' => 'image/svg+xml', 'ico' => 'image/x-icon',
+    'mp4' => 'video/mp4',
     'woff' => 'font/woff', 'woff2' => 'font/woff2', 'ttf' => 'font/ttf', 'otf' => 'font/otf',
     'txt' => 'text/plain; charset=utf-8', 'xml' => 'application/xml; charset=utf-8',
 ];
 
-$serve = static function (string $file, string $contentType): never {
+$serve = static function (string $file, string $contentType, ?string $cacheControl = null): never {
     $resolved = realpath($file);
     $root = realpath(__DIR__);
     if ($resolved === false || $root === false || !str_starts_with($resolved, $root . DIRECTORY_SEPARATOR) || !is_file($resolved)) {
@@ -65,6 +66,9 @@ $serve = static function (string $file, string $contentType): never {
     }
     header('Content-Type: ' . $contentType);
     header('X-Content-Type-Options: nosniff');
+    if ($cacheControl !== null) {
+        header('Cache-Control: ' . $cacheControl);
+    }
     readfile($resolved);
     exit;
 };
@@ -75,7 +79,11 @@ if ($path === '/') {
 
 $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 if ($extension !== '' && isset($mimeTypes[$extension])) {
-    $serve(__DIR__ . $path, $mimeTypes[$extension]);
+    $immutableExts = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'ico', 'mp4', 'woff', 'woff2', 'ttf', 'otf'];
+    $cache = in_array($extension, $immutableExts, true)
+        ? 'public, max-age=31536000, immutable'
+        : (in_array($extension, ['css', 'js'], true) ? 'public, max-age=86400, stale-while-revalidate=604800' : 'public, max-age=3600');
+    $serve(__DIR__ . $path, $mimeTypes[$extension], $cache);
 }
 
 $staticPage = __DIR__ . rtrim($path, '/') . '.html';
