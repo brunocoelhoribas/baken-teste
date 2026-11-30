@@ -368,6 +368,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--neutral-700);
   transition: color var(--duration) var(--ease);
   position: relative;
+  white-space: nowrap;
 }
 
 .nav-link::after {
@@ -409,6 +410,7 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   transition: all var(--duration) var(--ease);
+  white-space: nowrap;
 }
 
 .nav-cta:hover {
@@ -1369,7 +1371,7 @@ h1, h2, h3, h4, h5, h6 {
 .fade-up.delay-4 { transition-delay: 0.4s; }
 
 /* 21. RESPONSIVE */
-@media (max-width: 1200px) and (min-width: 1025px) {
+@media (max-width: 1280px) and (min-width: 1025px) {
   .site-nav,
   .nav-links {
     gap: 1.25rem;
@@ -1377,6 +1379,18 @@ h1, h2, h3, h4, h5, h6 {
 
   .nav-link {
     font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 1120px) and (min-width: 1025px) {
+  .site-nav,
+  .nav-links {
+    gap: 0.9rem;
+  }
+
+  .nav-cta {
+    padding: 0.625rem 0.9rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -1428,6 +1442,21 @@ h1, h2, h3, h4, h5, h6 {
   .stats__grid { grid-template-columns: 1fr 1fr; }
   .stat-item { border: none; border-bottom: 1px solid rgba(255,255,255,0.15); }
   .stat-item:nth-child(3), .stat-item:nth-child(4) { border-bottom: none; }
+}
+
+.article-content p,
+.article-content li {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.article-content .article-cta-box p,
+.article-content .checklist-list li {
+  text-align: left;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
 
 /* WhatsApp floating contact */

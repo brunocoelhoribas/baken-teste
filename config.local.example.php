@@ -7,6 +7,7 @@ return [
     'APP_TIMEZONE' => 'America/Sao_Paulo',
     'DESTINATION_EMAIL' => 'rodrigo@baken.com.br',
     'ADMIN_NOTIFICATION_EMAILS' => 'leonardo@baken.com.br,rodrigo@baken.com.br',
+    'CAREERS_NOTIFICATION_EMAILS' => 'lara.duarte@baken.com.br,rodrigo@baken.com.br',
     'SMTP_HOST' => 'smtp.office365.com',
     'SMTP_PORT' => '587',
     'SMTP_ENCRYPTION' => 'tls',

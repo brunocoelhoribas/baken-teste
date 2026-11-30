@@ -60,6 +60,15 @@ define(
             'leonardo@baken.com.br,rodrigo@baken.com.br'
         )
 );
+define(
+    'CAREERS_NOTIFICATION_EMAILS',
+    APP_ENV === 'development' && MAIL_TEST_DESTINATION !== ''
+        ? MAIL_TEST_DESTINATION
+        : env_value(
+            'CAREERS_NOTIFICATION_EMAILS',
+            'lara.duarte@baken.com.br,rodrigo@baken.com.br'
+        )
+);
 
 define('SMTP_HOST', env_value('SMTP_HOST'));
 define('SMTP_PORT', (int) env_value('SMTP_PORT', '587'));
