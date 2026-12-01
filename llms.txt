@@ -22,6 +22,7 @@
 ## Artigos técnicos (Blog)
 
 - [Baken Construtora é Patrocinadora Oficial do Instal Show 2027](https://www.baken.com.br/blog/instal-show-2027): Participação oficial da Baken na 4ª edição do Instal Show (feira de negócios e congresso técnico de instalações prediais), dias 16 e 17 de junho de 2027 na Arca, em São Paulo (SP). Site oficial do evento: https://instalshow.com.br.
+- [Pressurização de Escadas e Alarme de Incêndio (NBR 17240): Como Agilizar a Aprovação no CBMGO](https://www.baken.com.br/blog/combate-incendio-pressurizacao-escadas-alarme-cbmgo): Critérios de projeto, execução e comissionamento da pressurização de escadas (ABNT NBR 14880) e de detecção e alarme de incêndio (ABNT NBR 17240) para agilizar a vistoria e emissão do CERCON no CBMGO.
 - [Kits Hidráulicos e de Incêndio Baken: Produtividade e Industrialização em Obras](https://www.baken.com.br/blog/kits-instalacao-hidraulica-incendio): Montagem industrializada, testes de estanqueidade e redução de prazos na construção civil.
 - [Sistema Redux: O Fim dos Ruídos de Esgoto em Edifícios Residenciais](https://www.baken.com.br/blog/sistema-redux-esgoto-silencioso): Tubulação multicamada com reforço mineral, abraçadeiras acústicas e conformidade com a ABNT NBR 15575.
 - [Sistemas Grooved e Sprinklers em Edifícios Verticais: Produtividade e Segurança Contra Incêndio](https://www.baken.com.br/blog/sistemas-grooved-sprinklers-combate-incendio): Acoplamentos ranhurados, redes de sprinklers, Válvula de Governo e Alarme (VGA) e conformidade com a ABNT NBR 10897.

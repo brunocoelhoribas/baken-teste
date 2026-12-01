@@ -251,6 +251,7 @@ test('trabalhe-conosco.html, CSS e navegação pública seguem Anti-Slop e atual
     'blog/kits-instalacao-hidraulica-incendio.html',
     'blog/sistema-redux-esgoto-silencioso.html',
     'blog/sistemas-grooved-sprinklers-combate-incendio.html',
+    'blog/combate-incendio-pressurizacao-escadas-alarme-cbmgo.html',
   ];
 
   for (const page of publicPages) {
