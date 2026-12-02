@@ -160,11 +160,29 @@
       aspect-ratio: 16 / 9;
     }
 
+    .featured-card__media.featured-card__media--contain {
+      background: #FFFFFF;
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: auto;
+      min-height: 360px;
+    }
+
     .featured-card__img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .featured-card__media--contain .featured-card__img {
+      width: auto;
+      max-width: 100%;
+      max-height: 440px;
+      height: auto;
+      object-fit: contain;
     }
 
     .featured-card__badge {
@@ -345,6 +363,15 @@
         aspect-ratio: 16 / 9;
       }
 
+      .featured-card__media.featured-card__media--contain {
+        aspect-ratio: auto;
+        min-height: 0;
+      }
+
+      .featured-card__media--contain .featured-card__img {
+        max-height: 360px;
+      }
+
       .featured-card__body {
         padding: 2.25rem;
       }
@@ -397,6 +424,11 @@
       .filter-btn {
         font-size: 0.75rem;
         padding: 0.4rem 0.85rem;
+      }
+
+      .blog-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
       }
     }
 
@@ -503,7 +535,8 @@
     <section class="blog-filters-section">
       <div class="container">
         <div class="blog-filters">
-          <button class="filter-btn active" data-filter="all">Todos os Artigos (5)</button>
+          <button class="filter-btn active" data-filter="all">Todos os Artigos (7)</button>
+          <button class="filter-btn" data-filter="eventos">Eventos</button>
           <button class="filter-btn" data-filter="obras">Gestão de Obras</button>
           <button class="filter-btn" data-filter="eletrica">Engenharia Elétrica</button>
           <button class="filter-btn" data-filter="hidraulica">Hidráulica Predial</button>
@@ -516,24 +549,24 @@
     <!-- ARTIGO EM DESTAQUE (FEATURED) -->
     <section class="featured-article">
       <div class="container">
-        <a href="/blog/antes-de-fechar-as-paredes" style="text-decoration:none;" class="featured-card"
-          data-category="obras">
-          <div class="featured-card__media">
-            <img src="/img/blog/antes-de-fechar-as-paredes.jpg"
-              alt="Antes de fechar as paredes: o que conferir nas instalações do seu edifício?" class="featured-card__img">
-            <span class="featured-card__badge">Checklist de Obra</span>
+        <a href="/blog/instal-show-2027" style="text-decoration:none;" class="featured-card"
+          data-category="eventos">
+          <div class="featured-card__media featured-card__media--contain">
+            <img src="/img/blog/instal-show-2027.webp"
+              alt="Baken Construtora é Patrocinadora Oficial do Instal Show 2027" class="featured-card__img" decoding="async">
+            <span class="featured-card__badge">Eventos</span>
           </div>
           <div class="featured-card__body">
             <div class="featured-meta">
-              <span class="tag">GESTÃO DE OBRAS</span>
+              <span class="tag">EVENTOS</span>
               <span>•</span>
-              <span>13 de Novembro, 2026</span>
+              <span>27 de Novembro, 2026</span>
               <span>•</span>
-              <span>5 min de leitura</span>
+              <span>3 min de leitura</span>
             </div>
-            <h2 class="featured-title">Antes de fechar as paredes: o que conferir nas instalações do seu edifício?</h2>
+            <h2 class="featured-title">Baken Construtora é Patrocinadora Oficial do Instal Show 2027</h2>
             <p class="featured-excerpt">
-              Elétrica, hidráulica e proteção contra incêndio precisam de acompanhamento antes de desaparecerem sob os acabamentos. Veja quais pontos devem entrar nessa conferência.
+              Em 2027, o setor volta a se encontrar. Confira data, local e os detalhes da participação da Baken Construtora na 4ª edição do evento na Arca, em São Paulo (SP).
             </p>
             <span class="btn btn--primary">Ler Artigo Completo</span>
           </div>
@@ -544,7 +577,61 @@
     <!-- GRID DE ARTIGOS -->
     <section class="blog-feed" style="padding: 0 0 5rem;">
       <div class="container">
-        <div class="blog-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+        <div class="blog-grid">
+
+          <a href="/blog/combate-incendio-pressurizacao-escadas-alarme-cbmgo" class="blog-card" data-category="incendio">
+            <div class="blog-card__thumb">
+              <img src="/img/blog/combate-incendio-pressurizacao-escadas-alarme-cbmgo.webp"
+                alt="Pressurização de Escadas e Alarme de Incêndio (NBR 17240): Como Agilizar a Aprovação no CBMGO"
+                class="blog-card__img" loading="lazy" decoding="async">
+              <span class="blog-card__badge">Combate a Incêndio</span>
+            </div>
+            <div class="blog-card__content">
+              <div class="blog-card__meta">
+                <span>30 de Novembro, 2026</span>
+                <span>•</span>
+                <span>7 min de leitura</span>
+              </div>
+              <h3 class="blog-card__title">Pressurização de Escadas e Alarme de Incêndio (NBR 17240): Como Agilizar a Aprovação no CBMGO</h3>
+              <p class="blog-card__summary">
+                Critérios de projeto, execução e comissionamento da pressurização de escadas e da central de alarme para evitar pendências na vistoria do Corpo de Bombeiros.
+              </p>
+              <div class="blog-card__footer">
+                <span>Ler Matéria</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </div>
+            </div>
+          </a>
+
+          <a href="/blog/antes-de-fechar-as-paredes" class="blog-card" data-category="obras">
+            <div class="blog-card__thumb">
+              <img src="/img/blog/antes-de-fechar-as-paredes.jpg"
+                alt="Antes de fechar as paredes: o que conferir nas instalações do seu edifício?"
+                class="blog-card__img" loading="lazy" decoding="async">
+              <span class="blog-card__badge">Checklist de Obra</span>
+            </div>
+            <div class="blog-card__content">
+              <div class="blog-card__meta">
+                <span>13 de Novembro, 2026</span>
+                <span>•</span>
+                <span>5 min de leitura</span>
+              </div>
+              <h3 class="blog-card__title">Antes de fechar as paredes: o que conferir nas instalações do seu edifício?</h3>
+              <p class="blog-card__summary">
+                Elétrica, hidráulica e proteção contra incêndio precisam de acompanhamento antes de desaparecerem sob os acabamentos. Veja quais pontos devem entrar nessa conferência.
+              </p>
+              <div class="blog-card__footer">
+                <span>Ler Matéria</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </div>
+            </div>
+          </a>
 
           <a href="/blog/instalacoes-eletricas-edificios-alto-padrao" class="blog-card" data-category="eletrica">
             <div class="blog-card__thumb">
