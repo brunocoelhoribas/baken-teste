@@ -957,46 +957,6 @@
       filter: grayscale(0) contrast(1) opacity(1);
     }
 
-    .clients-carousel__btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 120;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 1px solid rgba(26, 26, 26, 0.14);
-      background: #ffffff;
-      color: #1a1a1a;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 18px rgba(15, 15, 15, 0.08);
-      cursor: pointer;
-      transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .clients-carousel__btn--prev {
-      left: 0.75rem;
-    }
-
-    .clients-carousel__btn--next {
-      right: 0.75rem;
-    }
-
-    .clients-carousel__btn:hover {
-      border-color: #c8102e;
-      color: #c8102e;
-      box-shadow: 0 10px 24px rgba(15, 15, 15, 0.12);
-    }
-
-    .clients-carousel__btn:focus-visible {
-      outline: 2px solid #c8102e;
-      outline-offset: 2px;
-      border-color: #c8102e;
-      color: #c8102e;
-    }
-
     @media (max-width: 700px) {
       .home-parceria {
         padding: 4.5rem 0;
@@ -1028,25 +988,12 @@
       .partner-card img {
         max-height: 64px;
       }
-
-      .clients-carousel__controls {
-        display: flex;
-        justify-content: center;
-        gap: 0.75rem;
-        margin-top: 0.5rem;
-      }
-
-      .clients-carousel__btn {
-        position: static;
-        transform: none;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .partner-orbit__item,
       .partner-card,
-      .partner-card img,
-      .clients-carousel__btn {
+      .partner-card img {
         transition: none;
       }
 
@@ -2015,19 +1962,6 @@
             </div>
           </div>
         </div>
-
-        <div class="clients-carousel__controls">
-          <button type="button" class="clients-carousel__btn clients-carousel__btn--prev" id="clients-prev" aria-label="Clientes anteriores">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-          <button type="button" class="clients-carousel__btn clients-carousel__btn--next" id="clients-next" aria-label="Próximos clientes">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -2178,8 +2112,6 @@
       const carousel = document.querySelector('.clients-carousel');
       const showcase = document.querySelector('.partners-showcase');
       const track = document.getElementById('clients-carousel-track');
-      const prevBtn = document.getElementById('clients-prev');
-      const nextBtn = document.getElementById('clients-next');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       if (!carousel || !showcase || !track) return;
 
@@ -2297,9 +2229,6 @@
         window.requestAnimationFrame(tick);
       };
 
-      if (prevBtn) prevBtn.addEventListener('click', () => stepBy(-1));
-      if (nextBtn) nextBtn.addEventListener('click', () => stepBy(1));
-
       slides.forEach((slide, index) => {
         slide.addEventListener('click', () => {
           if (dragging) return;
@@ -2310,8 +2239,12 @@
         });
       });
 
-      carousel.addEventListener('mouseenter', () => { paused = true; });
-      carousel.addEventListener('mouseleave', () => { paused = reduceMotion.matches; });
+      carousel.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') paused = true;
+      });
+      carousel.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') paused = reduceMotion.matches;
+      });
       carousel.addEventListener('focusin', () => { paused = true; });
       carousel.addEventListener('focusout', (e) => {
         if (!carousel.contains(e.relatedTarget)) {

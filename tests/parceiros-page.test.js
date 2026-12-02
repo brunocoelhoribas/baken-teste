@@ -162,8 +162,11 @@ test('Navegação pública não exibe /parceiros e seção #parceria da home exi
   assert.match(parceriaMatch[0], /class="partners-orbit"/);
   assert.match(parceriaMatch[0], /class="partner-orbit__item"/);
   assert.match(parceriaMatch[0], /id="clients-carousel-track"/);
-  assert.match(parceriaMatch[0], /id="clients-prev"/);
-  assert.match(parceriaMatch[0], /id="clients-next"/);
+  assert.equal(parceriaMatch[0].includes('id="clients-prev"'), false, 'Botão seta anterior não deve existir no carrossel automático');
+  assert.equal(parceriaMatch[0].includes('id="clients-next"'), false, 'Botão seta próxima não deve existir no carrossel automático');
+  assert.equal(parceriaMatch[0].includes('clients-carousel__controls'), false, 'Controles de setas não devem existir no carrossel automático');
+  assert.equal(indexHtml.includes('clients-carousel__btn'), false, 'Estilos de setas do carrossel devem ser removidos');
+  assert.match(indexHtml, /requestAnimationFrame\(tick\)/, 'Carrossel de clientes deve manter rotação automática');
   assert.equal(parceriaMatch[0].includes('href="/parceiros"'), false, 'Botão Ver todos os parceiros deve ser removido da seção Clientes');
 
   const clientLogos = fs.readdirSync(path.join(ROOT, 'img', 'clientes')).sort();
