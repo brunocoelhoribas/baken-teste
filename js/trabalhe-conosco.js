@@ -211,16 +211,36 @@
   }
 
   function buildVacancyCardMarkup(vacancy) {
-    var responsibilities = (vacancy.responsibilities || [])
-      .map(function (item) {
-        return '<li>' + escapeHtml(item) + '</li>';
+    var columns =
+      Array.isArray(vacancy.detailColumns) && vacancy.detailColumns.length > 0
+        ? vacancy.detailColumns
+        : [
+            { heading: 'Principais atribuições', items: vacancy.responsibilities || [] },
+            { heading: 'Requisitos e qualificações', items: vacancy.requirements || [] }
+          ];
+
+    var columnsMarkup = columns
+      .map(function (col) {
+        var listItems = (col.items || [])
+          .map(function (item) {
+            return '<li>' + escapeHtml(item) + '</li>';
+          })
+          .join('');
+        return (
+          '<div class="vacancy-details__col">' +
+          '  <h4>' +
+          escapeHtml(col.heading) +
+          '</h4>' +
+          '  <ul>' +
+          listItems +
+          '</ul>' +
+          '</div>'
+        );
       })
       .join('');
-    var requirements = (vacancy.requirements || [])
-      .map(function (item) {
-        return '<li>' + escapeHtml(item) + '</li>';
-      })
-      .join('');
+
+    var detailsLabel = vacancy.detailsLabel || 'Ver atribuições e requisitos';
+    var detailsOpenAttr = vacancy.detailsOpen ? ' open' : '';
 
     return (
       '<article class="vacancy-item" data-vacancy-id="' +
@@ -247,26 +267,19 @@
       '    <p class="vacancy-item__summary">' +
       escapeHtml(vacancy.summary) +
       '</p>' +
-      '    <details class="vacancy-details">' +
+      '    <details class="vacancy-details"' +
+      detailsOpenAttr +
+      '>' +
       '      <summary class="vacancy-details__trigger">' +
-      '        <span>Ver atribuições e requisitos</span>' +
+      '        <span>' +
+      escapeHtml(detailsLabel) +
+      '</span>' +
       '        <svg class="vacancy-details__icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '          <polyline points="6 9 12 15 18 9" />' +
       '        </svg>' +
       '      </summary>' +
       '      <div class="vacancy-details__body">' +
-      '        <div class="vacancy-details__col">' +
-      '          <h4>Principais atribuições</h4>' +
-      '          <ul>' +
-      responsibilities +
-      '</ul>' +
-      '        </div>' +
-      '        <div class="vacancy-details__col">' +
-      '          <h4>Requisitos e qualificações</h4>' +
-      '          <ul>' +
-      requirements +
-      '</ul>' +
-      '        </div>' +
+      columnsMarkup +
       '      </div>' +
       '    </details>' +
       '  </div>' +

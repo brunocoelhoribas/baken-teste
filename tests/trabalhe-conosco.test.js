@@ -98,25 +98,35 @@ function buildMultipartBody(fields, fileField) {
   };
 }
 
-test('Catálogo de vagas contém Arquiteto, Contador e RH em Goiânia sem texto contraditório ou slop', () => {
-  assert.equal(careersData.VACANCIES.length, 3);
-  const titles = careersData.VACANCIES.map((v) => v.title);
-  assert.deepEqual(titles, ['Arquiteto', 'Contador', 'Recursos Humanos (RH)']);
+test('Catálogo de vagas contém apenas Encanador em Goiânia sem texto contraditório ou slop', () => {
+  assert.equal(careersData.VACANCIES.length, 1);
+  const vacancy = careersData.VACANCIES[0];
+  assert.equal(vacancy.id, 'encanador');
+  assert.equal(vacancy.title, 'Encanador');
+  assert.equal(vacancy.location, 'Bueno, Marista e Serrinha · Goiânia, GO');
+  assert.ok(vacancy.regime.includes('Tempo integral'));
+  assert.equal(vacancy.compensation, 'R$ 3.080,00 + produção');
+  assert.equal(vacancy.detailsOpen, true);
+  assert.equal(vacancy.detailColumns.length, 2);
+  assert.equal(vacancy.detailColumns[0].heading, 'Salário e benefícios');
+  assert.ok(vacancy.detailColumns[0].items.some((item) => item.includes('SECONCI')));
+  assert.ok(vacancy.detailColumns[0].items.some((item) => item.includes('Refeição na empresa')));
+  assert.ok(vacancy.detailColumns[0].items.some((item) => item.includes('Seguro de vida')));
+  assert.ok(vacancy.detailColumns[0].items.some((item) => item.includes('Cesta básica*')));
+  assert.equal(vacancy.detailColumns[1].heading, 'Local de trabalho e horário');
+  assert.ok(vacancy.detailColumns[1].items.some((item) => item.includes('07:00 às 17:00')));
+  assert.ok(vacancy.detailColumns[1].items.some((item) => item.includes('07:00 às 16:00')));
 
-  for (const vacancy of careersData.VACANCIES) {
-    assert.equal(vacancy.location, 'Goiânia, GO');
-    assert.ok(vacancy.regime.includes('Tempo integral'));
-    assert.equal(vacancy.compensation, 'Salário e benefícios a combinar');
-    assert.ok(vacancy.responsibilities.length >= 4);
-    assert.ok(vacancy.requirements.length >= 4);
+  const markup = careers.buildVacancyCardMarkup(vacancy);
+  assert.match(markup, /<details class="vacancy-details" open>/);
+  assert.ok(markup.includes('Encanador'));
 
-    const serialized = JSON.stringify(vacancy);
-    assert.equal(serialized.toLowerCase().includes('florianópolis'), false);
-    assert.equal(serialized.includes('TVaga'), false);
-    assert.equal(serialized.includes('—'), false);
-    for (const emoji of ['🚀', '✨', '💡', '🔥', '💰', '📲', '📍', '🤝']) {
-      assert.equal(serialized.includes(emoji), false, `Emoji proibido encontrado em vaga: ${emoji}`);
-    }
+  const serialized = JSON.stringify(vacancy);
+  assert.equal(serialized.toLowerCase().includes('florianópolis'), false);
+  assert.equal(serialized.includes('TVaga'), false);
+  assert.equal(serialized.includes('—'), false);
+  for (const emoji of ['🚀', '✨', '💡', '🔥', '💰', '📲', '📍', '🤝']) {
+    assert.equal(serialized.includes(emoji), false, `Emoji proibido encontrado em vaga: ${emoji}`);
   }
 });
 
@@ -203,6 +213,11 @@ test('Arquivos PHP passam no php -l e validadores server-side espelham regras de
     assert(validate_pdf_bytes('cv.pdf', "%PDF-1.4\\n<< /XFA 5 0 R >>\\n%%EOF")['valid'] === false);
     assert(validate_pdf_bytes('cv.pdf', "%PDF-1.4\\n<< /OpenAction << /S /JavaScript >> >>\\n%%EOF")['valid'] === false);
     assert(validate_pdf_bytes('cv.pdf', "%PDF-1.4\\n" . str_repeat('a', CAREERS_MAX_PDF_BYTES) . "%%EOF")['valid'] === false);
+
+    assert(validate_vacancy_choice('encanador')['slug'] === 'encanador');
+    assert(validate_vacancy_choice('arquiteto')['slug'] === 'banco-de-talentos');
+    assert(validate_vacancy_choice('contador')['slug'] === 'banco-de-talentos');
+    assert(validate_vacancy_choice('rh')['slug'] === 'banco-de-talentos');
 
     assert(build_safe_attachment_filename('João Conceição Júnior') === 'curriculo-joao-conceicao-junior.pdf');
     assert(parse_email_list('lara.duarte@baken.com.br, rodrigo@baken.com.br') === ['lara.duarte@baken.com.br', 'rodrigo@baken.com.br']);
@@ -297,7 +312,7 @@ test('Integração HTTP local com router.php para /trabalhe-conosco e /send-cand
 
   const invalidMultipart = buildMultipartBody(
     {
-      vaga: 'arquiteto',
+      vaga: 'encanador',
       nome: 'João 123',
       email: 'email-invalido',
       telefone: '(00) 99999-9999',
@@ -329,7 +344,7 @@ test('Integração HTTP local com router.php para /trabalhe-conosco e /send-cand
 
   const spoofAndJsPdfMultipart = buildMultipartBody(
     {
-      vaga: 'contador',
+      vaga: 'banco-de-talentos',
       nome: 'Maria Silva',
       email: 'teste@baken.com.br',
       telefone: '(62) 99650-9148',

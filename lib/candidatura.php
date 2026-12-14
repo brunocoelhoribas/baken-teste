@@ -17,9 +17,7 @@ const CAREERS_VALID_DDDS = [
 ];
 
 const CAREERS_ALLOWED_VACANCIES = [
-    'arquiteto' => 'Arquiteto',
-    'contador' => 'Contador',
-    'rh' => 'Recursos Humanos (RH)',
+    'encanador' => 'Encanador',
     'banco-de-talentos' => 'Banco de talentos (candidatura espontânea)',
 ];
 
