@@ -21,6 +21,7 @@
 
 ## Artigos técnicos (Blog)
 
+- [Barramento Blindado (Busway) e Subestações de Média Tensão: A Coluna Vertebral Elétrica do Edifício](https://www.baken.com.br/blog/barramento-blindado-subestacao-media-tensao): Distribuição elétrica vertical com busway, subestações compactas de média tensão (13,8 kV a 34,5 kV), proteção digital e conformidade com ABNT NBR 14039, NBR 5410 e NBR IEC 61439-6.
 - [Sistema PEX na Hidráulica Predial: Tubulação Flexível, Manifolds e Zero Conexões na Alvenaria](https://www.baken.com.br/blog/sistema-pex-hidraulica-predial): Distribuição ponto a ponto com polietileno reticulado (PEX), manifolds centrais, tubo camisa e conformidade com ABNT NBR 5626 e NBR 15939.
 - [Pressurização de Escadas e Alarme de Incêndio (NBR 17240): Como Agilizar a Aprovação no CBMGO](https://www.baken.com.br/blog/combate-incendio-pressurizacao-escadas-alarme-cbmgo): Critérios de projeto, execução e comissionamento de pressurização de escadas (ABNT NBR 14880) e detecção e alarme de incêndio (ABNT NBR 17240) para o CBMGO.
 - [Baken Construtora é Patrocinadora Oficial do Instal Show Goiânia 2027](https://www.baken.com.br/blog/instal-show-2027): Participação oficial da Baken no Instal Show Goiânia 2027 (feira de negócios e congresso técnico de instalações prediais), dia 15 de abril de 2027, em Goiânia (GO). Site oficial do evento: https://instalshow.com.br.

@@ -127,6 +127,7 @@ test('sitemap.xml, robots.txt e llms.txt seguem URLs canônicas e regras de inde
     'https://www.baken.com.br/sobre',
     'https://www.baken.com.br/blog',
     'https://www.baken.com.br/contato',
+    'https://www.baken.com.br/blog/barramento-blindado-subestacao-media-tensao',
     'https://www.baken.com.br/blog/sistema-pex-hidraulica-predial',
     'https://www.baken.com.br/blog/combate-incendio-pressurizacao-escadas-alarme-cbmgo',
     'https://www.baken.com.br/blog/instal-show-2027',
@@ -190,6 +191,7 @@ test('css/main.css remove @import de fontes e todas as páginas públicas possue
     ['blog/instal-show-2027.html', 'https://www.baken.com.br/blog/instal-show-2027'],
     ['blog/sistema-pex-hidraulica-predial.html', 'https://www.baken.com.br/blog/sistema-pex-hidraulica-predial'],
     ['blog/combate-incendio-pressurizacao-escadas-alarme-cbmgo.html', 'https://www.baken.com.br/blog/combate-incendio-pressurizacao-escadas-alarme-cbmgo'],
+    ['blog/barramento-blindado-subestacao-media-tensao.html', 'https://www.baken.com.br/blog/barramento-blindado-subestacao-media-tensao'],
   ];
 
   for (const [file, canonicalUrl] of canonicalPages) {
@@ -202,7 +204,7 @@ test('css/main.css remove @import de fontes e todas as páginas públicas possue
   }
 
   const blogFiles = fs.readdirSync(path.join(ROOT, 'blog')).filter((f) => f.endsWith('.html'));
-  assert.equal(blogFiles.length, 8);
+  assert.equal(blogFiles.length, 9);
   for (const file of blogFiles) {
     const html = read(`blog/${file}`);
     assert.ok(html.includes('/css/main.css'), `Referência a /css/main.css ausente em blog/${file}`);
@@ -231,6 +233,12 @@ test('css/main.css remove @import de fontes e todas as páginas públicas possue
       assert.equal(html.includes('—'), false, 'blog/sistema-pex-hidraulica-predial.html não deve conter em dash');
       for (const emoji of ['🚀', '✨', '💡', '🔥']) {
         assert.equal(html.includes(emoji), false, `Emoji proibido em blog/sistema-pex-hidraulica-predial.html: ${emoji}`);
+      }
+    }
+    if (file === 'barramento-blindado-subestacao-media-tensao.html') {
+      assert.equal(html.includes('—'), false, 'blog/barramento-blindado-subestacao-media-tensao.html não deve conter em dash');
+      for (const emoji of ['🚀', '✨', '💡', '🔥']) {
+        assert.equal(html.includes(emoji), false, `Emoji proibido em blog/barramento-blindado-subestacao-media-tensao.html: ${emoji}`);
       }
     }
   }
@@ -296,6 +304,15 @@ test('Integração HTTP local com router.php serve /sitemap.xml, /robots.txt, /l
   const pexImgRes = await request(port, '/img/blog/sistema-pex-hidraulica-predial.webp');
   assert.equal(pexImgRes.status, 200);
   assert.equal(pexImgRes.headers['content-type'], 'image/webp');
+
+  const buswayPostRes = await request(port, '/blog/barramento-blindado-subestacao-media-tensao');
+  assert.equal(buswayPostRes.status, 200);
+  assert.match(buswayPostRes.headers['content-type'], /text\/html/);
+  assert.ok(buswayPostRes.body.includes('Barramento Blindado (Busway) e Subestações de Média Tensão'));
+
+  const buswayImgRes = await request(port, '/img/blog/barramento-subestacao-pex.webp');
+  assert.equal(buswayImgRes.status, 200);
+  assert.equal(buswayImgRes.headers['content-type'], 'image/webp');
 });
 
 test('Faixa Instal Show 2027 na home está entre Hero e Sobre sem em dash ou emojis', () => {
