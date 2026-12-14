@@ -5,7 +5,10 @@ declare(strict_types=1);
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\PHPMailer;
 
-require_once __DIR__ . '/../vendor/autoload.php';
+$autoloadPath = __DIR__ . '/../vendor/autoload.php';
+if (is_file($autoloadPath)) {
+    require_once $autoloadPath;
+}
 
 function graph_is_configured(): bool
 {
@@ -59,9 +62,36 @@ function graph_access_token(): ?string
     return (string) $payload['access_token'];
 }
 
-function send_graph_mail(string $to, string $subject, string $html, ?string $replyToEmail = null, ?string $replyToName = null): bool
+function parse_email_list(string|array $addresses): array
 {
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+    $items = is_array($addresses)
+        ? $addresses
+        : (preg_split('/[\s,;]+/', $addresses, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+    $valid = [];
+
+    foreach ($items as $item) {
+        if (!is_string($item)) {
+            continue;
+        }
+        $normalized = strtolower(trim($item));
+        if ($normalized !== '' && filter_var($normalized, FILTER_VALIDATE_EMAIL) !== false) {
+            $valid[$normalized] = $normalized;
+        }
+    }
+
+    return array_values($valid);
+}
+
+function send_graph_mail(
+    string|array $to,
+    string $subject,
+    string $html,
+    ?string $replyToEmail = null,
+    ?string $replyToName = null,
+    array $attachments = []
+): bool {
+    $recipients = parse_email_list($to);
+    if ($recipients === []) {
         error_log('Destinatário de e-mail inválido.');
         return false;
     }
@@ -71,10 +101,30 @@ function send_graph_mail(string $to, string $subject, string $html, ?string $rep
     $message = [
         'subject' => $subject,
         'body' => ['contentType' => 'HTML', 'content' => $html],
-        'toRecipients' => [['emailAddress' => ['address' => $to]]],
+        'toRecipients' => array_map(
+            static fn(string $recipient): array => ['emailAddress' => ['address' => $recipient]],
+            $recipients
+        ),
     ];
     if ($replyToEmail !== null && filter_var($replyToEmail, FILTER_VALIDATE_EMAIL)) {
         $message['replyTo'] = [['emailAddress' => ['address' => $replyToEmail, 'name' => $replyToName ?? '']]];
+    }
+    if ($attachments !== []) {
+        $graphAttachments = [];
+        foreach ($attachments as $attachment) {
+            if (!is_array($attachment) || empty($attachment['name']) || !isset($attachment['content'])) {
+                continue;
+            }
+            $graphAttachments[] = [
+                '@odata.type' => '#microsoft.graph.fileAttachment',
+                'name' => (string) $attachment['name'],
+                'contentType' => (string) ($attachment['contentType'] ?? 'application/pdf'),
+                'contentBytes' => base64_encode((string) $attachment['content']),
+            ];
+        }
+        if ($graphAttachments !== []) {
+            $message['attachments'] = $graphAttachments;
+        }
     }
     $payload = json_encode(['message' => $message, 'saveToSentItems' => true], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $url = 'https://graph.microsoft.com/v1.0/users/' . rawurlencode(MS_GRAPH_SENDER) . '/sendMail';
@@ -82,7 +132,7 @@ function send_graph_mail(string $to, string $subject, string $html, ?string $rep
         'method' => 'POST',
         'header' => "Authorization: Bearer {$token}\r\nContent-Type: application/json\r\nAccept: application/json\r\n",
         'content' => $payload,
-        'timeout' => 20,
+        'timeout' => $attachments !== [] ? 30 : 20,
         'ignore_errors' => true,
     ]]);
     $response = @file_get_contents($url, false, $context);
@@ -97,10 +147,25 @@ function send_graph_mail(string $to, string $subject, string $html, ?string $rep
     return true;
 }
 
-function send_smtp_mail(string $to, string $subject, string $html, ?string $replyToEmail = null, ?string $replyToName = null): bool
-{
+function send_smtp_mail(
+    string|array $to,
+    string $subject,
+    string $html,
+    ?string $replyToEmail = null,
+    ?string $replyToName = null,
+    array $attachments = []
+): bool {
+    $recipients = parse_email_list($to);
+    if ($recipients === []) {
+        error_log('Destinatário de e-mail inválido.');
+        return false;
+    }
     if (SMTP_HOST === '' || SMTP_USERNAME === '' || SMTP_PASSWORD === '' || MAIL_FROM === '') {
         error_log('Configuração SMTP incompleta. E-mail não enviado.');
+        return false;
+    }
+    if (!class_exists(PHPMailer::class)) {
+        error_log('Dependência PHPMailer ausente (vendor/autoload.php não instalado).');
         return false;
     }
     try {
@@ -115,9 +180,22 @@ function send_smtp_mail(string $to, string $subject, string $html, ?string $repl
         $mail->isHTML(true);
         $mail->setFrom(MAIL_FROM, MAIL_FROM_NAME);
         $mail->SMTPSecure = SMTP_ENCRYPTION === 'ssl' ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->addAddress($to);
+        foreach ($recipients as $recipient) {
+            $mail->addAddress($recipient);
+        }
         if ($replyToEmail !== null && filter_var($replyToEmail, FILTER_VALIDATE_EMAIL)) {
             $mail->addReplyTo($replyToEmail, $replyToName ?? '');
+        }
+        foreach ($attachments as $attachment) {
+            if (!is_array($attachment) || empty($attachment['name']) || !isset($attachment['content'])) {
+                continue;
+            }
+            $mail->addStringAttachment(
+                (string) $attachment['content'],
+                (string) $attachment['name'],
+                PHPMailer::ENCODING_BASE64,
+                (string) ($attachment['contentType'] ?? 'application/pdf')
+            );
         }
         $mail->Subject = $subject;
         $mail->Body = $html;
@@ -129,28 +207,30 @@ function send_smtp_mail(string $to, string $subject, string $html, ?string $repl
     }
 }
 
-function send_site_mail(string $to, string $subject, string $html, ?string $replyToEmail = null, ?string $replyToName = null): bool
-{
-    $html = email_layout($subject, $html);
+function send_site_mail(
+    string|array $to,
+    string $subject,
+    string $html,
+    ?string $replyToEmail = null,
+    ?string $replyToName = null,
+    array $attachments = [],
+    ?string $footerLabel = null
+): bool {
+    $html = email_layout($subject, $html, $footerLabel);
     if (MAIL_TRANSPORT === 'graph' || (MAIL_TRANSPORT === 'auto' && graph_is_configured())) {
-        return send_graph_mail($to, $subject, $html, $replyToEmail, $replyToName);
+        return send_graph_mail($to, $subject, $html, $replyToEmail, $replyToName, $attachments);
     }
-    return send_smtp_mail($to, $subject, $html, $replyToEmail, $replyToName);
+    return send_smtp_mail($to, $subject, $html, $replyToEmail, $replyToName, $attachments);
 }
 
 function administrative_notification_recipients(): array
 {
-    $recipients = preg_split('/[\s,;]+/', ADMIN_NOTIFICATION_EMAILS, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-    $validRecipients = [];
+    return parse_email_list(ADMIN_NOTIFICATION_EMAILS);
+}
 
-    foreach ($recipients as $recipient) {
-        $recipient = strtolower(trim($recipient));
-        if (filter_var($recipient, FILTER_VALIDATE_EMAIL) !== false) {
-            $validRecipients[$recipient] = $recipient;
-        }
-    }
-
-    return array_values($validRecipients);
+function careers_notification_recipients(): array
+{
+    return parse_email_list(CAREERS_NOTIFICATION_EMAILS);
 }
 
 function send_administrative_notification(string $subject, string $html, ?string $replyToEmail = null, ?string $replyToName = null): bool
@@ -171,7 +251,11 @@ function send_administrative_notification(string $subject, string $html, ?string
     return $sentToAll;
 }
 
-function email_layout(string $title, string $content): string
+function email_layout(string $title, string $content, ?string $footerLabel = null): string
 {
-    return '<!doctype html><html lang="pt-BR"><body style="margin:0;padding:0;background:#f4f4f2;font-family:Arial,sans-serif;color:#222"><div style="max-width:640px;margin:0 auto;padding:28px 14px"><div style="padding:22px 28px;background:#111;color:#fff;border-radius:10px 10px 0 0"><strong style="font-size:22px;letter-spacing:.08em;color:#ed2445">BAKEN</strong><span style="margin-left:8px;font-size:12px;letter-spacing:.12em">CONSTRUTORA</span></div><div style="padding:30px 28px;background:#fff;border:1px solid #e7e7e4;border-top:0;border-radius:0 0 10px 10px"><h1 style="margin:0 0 20px;font-size:24px;font-weight:500;color:#111">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h1><div style="font-size:16px;line-height:1.65;color:#3f3f3f">' . $content . '</div></div><p style="margin:18px 0 0;text-align:center;color:#777;font-size:12px">Baken Construtora · Assistência técnica pós-obra</p></div></body></html>';
+    $footerText = $footerLabel !== null && trim($footerLabel) !== ''
+        ? trim($footerLabel)
+        : 'Baken Construtora · Assistência técnica pós-obra';
+
+    return '<!doctype html><html lang="pt-BR"><body style="margin:0;padding:0;background:#f4f4f2;font-family:Arial,sans-serif;color:#222"><div style="max-width:640px;margin:0 auto;padding:28px 14px"><div style="padding:22px 28px;background:#111;color:#fff;border-radius:10px 10px 0 0"><strong style="font-size:22px;letter-spacing:.08em;color:#ed2445">BAKEN</strong><span style="margin-left:8px;font-size:12px;letter-spacing:.12em">CONSTRUTORA</span></div><div style="padding:30px 28px;background:#fff;border:1px solid #e7e7e4;border-top:0;border-radius:0 0 10px 10px"><h1 style="margin:0 0 20px;font-size:24px;font-weight:500;color:#111">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h1><div style="font-size:16px;line-height:1.65;color:#3f3f3f">' . $content . '</div></div><p style="margin:18px 0 0;text-align:center;color:#777;font-size:12px">' . htmlspecialchars($footerText, ENT_QUOTES, 'UTF-8') . '</p></div></body></html>';
 }

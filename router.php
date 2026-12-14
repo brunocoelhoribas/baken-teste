@@ -24,6 +24,7 @@ $routes = [
     '/admin/usuarios' => 'admin/atualizar-usuario.php',
     '/admin/chamados' => 'admin/atualizar-chamado.php',
     '/send-mail.php' => 'send-mail.php',
+    '/send-candidatura.php' => 'send-candidatura.php',
     '/sair' => 'logout.php',
 ];
 $legacy = [

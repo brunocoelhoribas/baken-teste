@@ -35,6 +35,7 @@
     '/servicos',
     '/obras',
     '/contato',
+    '/trabalhe-conosco',
     '/politica-privacidade',
     '/obrigado-whatsapp',
     '/obrigado-formulario',
